@@ -7,8 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="JASTX_", env_file=".env", extra="ignore")
 
-    app_name: str = "JASTX Market Quant API"
-    app_version: str = "0.1.0"
+    app_name: str = "JASTX Market Quantitative Trading API"
+    app_version: str = "0.4.0"
     api_prefix: str = "/api/v1"
     data_cache_dir: Path = Path(__file__).resolve().parents[2] / "data_cache"
     finnhub_api_keys: str = ""  # Comma-separated Finnhub free keys for round-robin rotation

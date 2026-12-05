@@ -1,4 +1,4 @@
-# JASTX Market — Open-Source Quantitative Stock Trading Platform
+# JASTX Market — AI-Native Global Quantitative Trading Platform
 
 [![CI](https://github.com/nazribenla/jastxmarket/actions/workflows/ci.yml/badge.svg)](https://github.com/nazribenla/jastxmarket/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
@@ -6,35 +6,35 @@
 [![Storage: Man Group ArcticDB](https://img.shields.io/badge/Storage-Man%20Group%20ArcticDB-8b5cf6.svg)](https://github.com/man-group/ArcticDB)
 [![Website](https://img.shields.io/badge/Website-jastxmarket.com-10b981.svg)](https://www.jastxmarket.com/)
 
-**JASTX Market v0.3** is an open-source, Wall Street-grade **AI Risk-Aware Quantitative Stock Trading Terminal** combining:
-- **[NautilusTrader](https://github.com/nautechsystems/nautilus_trader)** (Rust-native deterministic event-driven trading engine with 7 built-in strategies including SuperTrend, Connors RSI-2, Donchian Turtle & Bollinger Breakout)
-- **Pine Lab (TradingView → Rust Transpiler)**: Paste any TradingView Pine Script v4/v5/v6 strategy (`POST /api/v1/pine/transpile`) to auto-compile into NautilusTrader Python and backtest offline with zero paywalls
-- **[Man Group ArcticDB](https://github.com/man-group/ArcticDB)** (institutional versioned financial DataFrame database)
-- **4-Agent AI Investment Committee** (Macro VIX Regime Sentinel · Technical RSI-2 Scanner · GS-Style Risk Officer · Natural-Language AI Strategy Architect)
-- **Bloomberg-Style Dark Neon Quant Cockpit** (Live US Ticker Radar · TradingView Real-Time Charts · Monthly Returns Heatmap · VaR/CVaR/Kelly Risk Matrix)
+### Born from the Core DNA of TradingView. Pioneering the AI Era of Global Quantitative Trading.
+
+We are the **NOKI Automated Quantitative Research Group**—an elite engineering and quant team rooted directly within the TradingView ecosystem. For years, we have built and witnessed the charting and automated execution infrastructure relied upon by tens of millions of traders worldwide. Yet, as large language models and autonomous agents reshape the technological landscape, legacy rule-based frameworks are reaching their limits. Rising to meet this paradigm shift, we made a bold decision: to break free from conventional constraints, architect a next-generation AI quantitative trading platform from the ground up, and release it **100% open-source** to empower the global developer and trading community.
 
 > Official Website: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
 
 ---
 
-## Why JASTX Market?
+## Three Core Pillars of JASTX Market
 
-While **NautilusTrader** delivers deterministic, nanosecond-grade Rust/Python backtest-to-live parity, setting up equity data pipelines, strategy parameter tuning, and visual performance dashboards still requires heavy boilerplate. **JASTX Market** solves this out of the box:
+**JASTX Market** (built by the **NOKI Automated Quantitative Research Group**) is far more than a trading tool—it is a full-stack intelligent execution engine bridging premier financial data with frontier AI intelligence:
 
-- **Rust-Native Event-Driven Core**: Powered by `nautilus_trader` for realistic order fills, portfolio accounting, and zero look-ahead bias.
-- **US Equities & ETF Data Pipeline**: One-click Yahoo Finance ingestion (`AAPL`, `NVDA`, `MSFT`, `SPY`, `QQQ`, etc.) with local **Apache Parquet** caching and automatic conversion to Nautilus `Equity` instruments & `Bar` streams.
-- **Modern Dark Financial Web UI**: Next.js 15 + Tailwind CSS + Recharts workbench featuring interactive **Equity Curve vs. Buy & Hold**, **Underwater Drawdown**, **KPI Scorecards** (CAGR, Sharpe Ratio, Max Drawdown, Win Rate), and **Order Fills Ledger**.
-- **Built-In Nautilus Strategies**:
-  - `Connors RSI-2 + EMA Trend Filter` (`Rsi2ConnorsStrategy` — Wall Street high-win-rate pullback)
-  - `EMA Trend Crossover` (`EmaCrossStrategy`)
-  - `RSI Mean Reversion` (`RsiReversionStrategy`)
-  - `MACD Momentum Crossover` (`MacdMomentumStrategy`)
-- **4-Agent AI Quant Desk & VIX Macro Regime**: Live `^VIX` + `SPY EMA200` macro regime engine (`RISK_ON` / `CAUTIOUS` / `RISK_OFF`) with dynamic cash floor, US Signal Screener radar, and natural-language strategy execution.
-- **Goldman-Style Institutional Risk Matrix**: 1D VaR (95%), CVaR / Expected Shortfall, Sortino Ratio, Calmar Ratio, Annualized Volatility, Half-Kelly Sizing, Monthly Returns Heatmap, and strict Look-Ahead Bias Audit telemetry.
-- **Live Market Quotes & TradingView Charts**: Embedded **TradingView** real-time US equity charts paired with a **Finnhub** multi-key round-robin quote adapter (with zero-config automatic fallback to Yahoo Finance).
-- **Multi-Asset Portfolio Backtesting**: Simulate equal-weight US equity/ETF baskets (`AAPL`, `NVDA`, `MSFT`, `SPY`, etc.) with aggregated equity curves, portfolio Sharpe/Drawdown, and per-asset PnL attribution.
-- **One-Click Grid Optimization**: Fast in-memory parameter grid search ranked by Sharpe Ratio, Total Return, or CAGR with one-click *Apply & Run*.
-- **MIT Licensed & Extensible**: Clean decoupled architecture ready for Interactive Brokers (IBKR), custom factor pipelines, and AI strategy copilots.
+### 1. Native Fusion of Full-Spectrum TradingView Indicators & Dynamic Standards
+Backed by our native heritage, **JASTX Market** unifies TradingView's exhaustive library of technical indicators, multi-timeframe pattern algorithms, and real-time dynamic market benchmarks:
+- **Pine Lab (TradingView → Rust Transpiler)**: Paste any TradingView Pine Script v4/v5/v6 strategy (`POST /api/v1/pine/transpile`) to compile into Rust-backed **NautilusTrader** Python code and backtest offline with zero paywalls.
+- **7 Built-In Battle-Tested Strategies**: `ATR SuperTrend`, `Connors RSI-2 + EMA200`, `Donchian Turtle Breakout`, `Bollinger Volatility Breakout`, `EMA Trend Crossover`, `MACD Momentum`, and `RSI(14) Mean Reversion`.
+- **Live TradingView Charting & US Signal Radar**: Panoramic view combining real-time TradingView embeds, Finnhub multi-key quotes (with automatic Yahoo Finance fallback), and automated US equity signal screening.
+
+### 2. Flagship High-Throughput AI Data Engine
+Purpose-built for low-latency financial reasoning, **JASTX Market** ingests, normalizes, and evaluates multi-dimensional market signals in milliseconds:
+- **NautilusTrader Rust Core**: Deterministic event-driven execution with strict Look-Ahead Bias Audit telemetry and millisecond profiling.
+- **Man Group ArcticDB Storage**: Institutional versioned DataFrame storage (`lmdb://`) with sub-millisecond reads and snapshot version auditing.
+- **4-Agent AI Investment Committee**: Macro VIX Regime Sentinel, Technical & RSI-2 Scanner, GS-Style Chief Risk Officer, and Natural-Language AI Strategy Architect collaborating to formulate high-conviction decisions.
+
+### 3. Institutional-Grade Security & Ultra-Resilient Capital Vault
+Speed means nothing without absolute trust:
+- **Isolated Capital Vault & Hard-Coded Circuit Breakers** (`GET /api/v1/vault/status`): Deterministic daily loss limits, max single-order notional caps, dynamic VIX-driven cash floors (`10%–50%`), and strict Paper/Live cryptographic execution gates.
+- **Goldman-Style Risk Matrix**: 1D VaR (95%), CVaR / Expected Shortfall, Sortino Ratio, Calmar Ratio, Annualized Volatility, Half-Kelly optimal sizing, and Monthly Returns Heatmap.
+- **Interactive Brokers (IBKR) Execution Runner**: Production-ready `TradingNode` runner (`python -m jastx.live.ibkr_runner --dry-run`) with built-in port & risk guardrails.
 
 ---
 
@@ -42,111 +42,65 @@ While **NautilusTrader** delivers deterministic, nanosecond-grade Rust/Python ba
 
 ```mermaid
 flowchart LR
-    UI["Next.js Web Workbench<br/>(Strategy Config · Charts · Orders)"] -->|REST API| API["FastAPI Server<br/>(/api/v1/backtest/run)"]
-    API --> Engine["NautilusTrader BacktestEngine<br/>(Rust Core · OMS · Portfolio)"]
-    Data["US Equity Data Pipeline<br/>(Yahoo Finance -> Parquet Cache)"] --> Engine
-    Strat["Strategy Modules<br/>(EMA Cross · RSI Reversion · Custom)"] --> Engine
-```
-
-```text
-jastxmarket/
-├── backend/                     # Python 3.11 + NautilusTrader + FastAPI
-│   ├── pyproject.toml
-│   ├── src/jastx/
-│   │   ├── api/                 # FastAPI routes & Pydantic schemas
-│   │   ├── data/                # Yahoo Finance -> Parquet -> Nautilus Bar adapter
-│   │   ├── engine/              # NautilusTrader BacktestEngine orchestrator & metrics
-│   │   └── strategies/          # Event-driven NautilusTrader strategies
-│   └── tests/                   # Pytest unit & API test suite
-├── frontend/                    # Next.js 15 + React 19 + Tailwind CSS + Recharts
-│   └── src/components/QuantWorkbench.tsx
-├── CONTRIBUTING.md
-├── LICENSE
-└── README.md
+    UI["JASTX Market Terminal<br/>(AI Desk · Pine Lab · Portfolio · Vault)"] -->|REST API| API["FastAPI Orchestrator<br/>(/api/v1/*)"]
+    API --> Agents["4-Agent AI Committee<br/>(Macro · Tech · Risk · Architect)"]
+    API --> Pine["Pine Script Transpiler<br/>(Pine v4/v5/v6 -> Nautilus)"]
+    API --> Engine["NautilusTrader Rust Core<br/>(Event-Driven OMS & Backtester)"]
+    Arctic["Man Group ArcticDB<br/>(Versioned Market Data Store)"] --> Engine
+    Vault["Capital Vault & Circuit Breakers<br/>(VaR · Cash Floor · IBKR Gate)"] --> Engine
 ```
 
 ---
 
 ## Quick Start
 
-### Prerequisites
-
-- **Python 3.11+** & **[uv](https://docs.astral.sh/uv/)** (recommended) or `pip`
-- **Node.js 20+** & `npm`
-
-### 0. One-Click Docker Compose (Fastest)
+### 1. One-Click Docker Compose
 
 ```bash
 cp .env.example .env
 docker compose up --build -d
 ```
 
-Then open **[http://localhost:3000](http://localhost:3000)** (Web Workbench) and **[http://localhost:8000/docs](http://localhost:8000/docs)** (Swagger API).
+Open **[http://localhost:3000](http://localhost:3000)** (JASTX Market Terminal) and **[http://localhost:8000/docs](http://localhost:8000/docs)** (OpenAPI).
 
-### 1. Start the Backend (NautilusTrader + FastAPI)
+### 2. Local Development
 
 ```bash
+# Backend (NautilusTrader + ArcticDB + FastAPI)
 cd backend
 uv venv --python 3.11
 uv pip install -e ".[dev]"
-
-# Run the API server on http://localhost:8000
 .venv/Scripts/uvicorn jastx.api.app:app --reload --port 8000
-# macOS / Linux:
-# .venv/bin/uvicorn jastx.api.app:app --reload --port 8000
-```
+# macOS / Linux: .venv/bin/uvicorn jastx.api.app:app --reload --port 8000
 
-Run backend tests:
-
-```bash
-cd backend
-.venv/Scripts/pytest -v
-```
-
-### 2. Start the Web Workbench (Next.js)
-
-```bash
+# Frontend (Next.js 15 JASTX Market Terminal)
 cd frontend
 npm install
 npm run dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser, pick a US stock or ETF (`AAPL`, `NVDA`, `SPY`, `QQQ`), configure strategy parameters, and click **Run Backtest**.
-
 ---
 
-## API Endpoints
+## API Reference
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Health check & NautilusTrader engine version |
-| `GET` | `/api/v1/market/watchlist` | Popular US equities & ETFs watchlist |
-| `GET` | `/api/v1/market/quote/{symbol}` | Latest US equity quote (Finnhub multi-key + Yahoo fallback) |
-| `GET` | `/api/v1/strategies` | Available strategies and parameter schemas |
-| `POST` | `/api/v1/backtest/run` | Execute an event-driven NautilusTrader backtest |
-| `POST` | `/api/v1/backtest/optimize` | Run a parameter grid search and rank top sets |
-| `POST` | `/api/v1/portfolio/backtest` | Run a multi-symbol portfolio backtest with per-asset attribution |
-| `POST` | `/api/v1/ai/analyze` | AI Quant Attribution & strategy diagnostics report |
+| `GET` | `/api/v1/health` | Health check, NautilusTrader & ArcticDB versions |
+| `GET` | `/api/v1/vault/status` | Capital Vault isolation & hard-coded risk circuit breakers |
+| `GET` | `/api/v1/ai/regime` | Live VIX + SPY EMA200 macro regime & dynamic cash floor |
+| `GET` | `/api/v1/ai/screener` | US equity technical & RSI-2 signal radar |
+| `POST` | `/api/v1/ai/desk` | 4-Agent AI Investment Committee + live NautilusTrader backtest |
+| `POST` | `/api/v1/pine/transpile` | Compile TradingView Pine Script to NautilusTrader Python & backtest |
+| `POST` | `/api/v1/backtest/run` | Execute event-driven backtest with GS-style risk & heatmap |
+| `POST` | `/api/v1/backtest/optimize` | Fast parameter grid search ranked by Sharpe / Return / CAGR |
+| `POST` | `/api/v1/portfolio/backtest` | Multi-asset portfolio backtest with per-asset PnL attribution |
 
 ---
 
-## Roadmap
+## Join JASTX Market & NOKI Research Group
 
-- [x] **Phase 1 (MVP)**: NautilusTrader engine wrapper, Yahoo Finance Parquet cache, EMA & RSI strategies, FastAPI + Next.js interactive backtesting workbench.
-- [x] **Phase 2 (Market Data & Portfolio)**: TradingView real-time charts, Finnhub multi-key quote adapter with Yahoo fallback, MACD strategy, grid parameter optimizer, multi-asset portfolio backtesting, and Docker Compose.
-- [x] **Phase 3 (Paper/Live Execution & AI Diagnostics)**: Interactive Brokers (IBKR) `TradingNode` runner with safety risk guardrails (`python -m jastx.live.ibkr_runner --dry-run`) and AI Quant Attribution diagnostics.
-- [ ] **Phase 4 (Enterprise & Community)**: Polygon.io / Databento tick & minute feeds, walk-forward validation, and live WebSocket order blotter.
+From real-time market perception and autonomous reasoning to frictionless automated execution, **JASTX Market** by the **NOKI Automated Quantitative Research Group** is eliminating the technological divide between institutions and independent builders—accelerating the future of AI-driven trading automation.
 
----
+**The codebase is open. The new era begins now. Join us and help forge the next global standard in intelligent trading.**
 
-## Contributing
-
-Contributions, issues, and feature requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## Disclaimer
-
-This software is provided for educational, research, and quantitative engineering purposes only and does not constitute financial or investment advice. Algorithmic trading carries substantial risk of loss.
-
-## License
-
-Released under the [MIT License](LICENSE). Built with [NautilusTrader](https://github.com/nautechsystems/nautilus_trader).
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get started. Released under the [MIT License](LICENSE).

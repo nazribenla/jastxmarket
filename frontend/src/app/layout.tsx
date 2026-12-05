@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "JASTX Market — Open-Source Quantitative Stock Trading Platform",
+  title: "JASTX Market — AI-Native Global Quantitative Trading Terminal",
   description:
-    "Modern quantitative & algorithmic trading workbench powered by NautilusTrader for US equities, ETFs, backtesting analytics, and live execution.",
+    "Built by the NOKI Automated Quantitative Research Group. Full-stack AI quantitative trading platform powered by NautilusTrader Rust, Man Group ArcticDB, 4-Agent AI Committee, and Capital Vault.",
 };
 
 export default function RootLayout({

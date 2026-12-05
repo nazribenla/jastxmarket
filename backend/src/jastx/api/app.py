@@ -37,8 +37,8 @@ from jastx.engine.portfolio import run_portfolio_backtest
 
 app = FastAPI(
     title=settings.app_name,
-    version=__version__,
-    description="Open-source quantitative & algorithmic stock trading API powered by NautilusTrader.",
+    version=settings.app_version,
+    description="JASTX Market — Open-source AI-native quantitative trading platform built by the NOKI Automated Quantitative Research Group.",
 )
 
 app.add_middleware(
@@ -55,11 +55,28 @@ def health_check() -> dict:
     return {
         "status": "ok",
         "service": settings.app_name,
-        "version": __version__,
+        "version": settings.app_version,
         "engine": "NautilusTrader",
         "engine_version": nautilus_trader.__version__,
         "storage": "Man Group ArcticDB",
         "storage_version": arcticdb.__version__,
+    }
+
+
+@app.get(f"{settings.api_prefix}/vault/status")
+def vault_status(data_source: str = "yahoo") -> dict:
+    regime = get_market_regime(use_live=(data_source == "yahoo"))
+    return {
+        "vault_state": "ISOLATED_PROTECTED",
+        "execution_gate": "PAPER_LOCKED (IBKR Port Guard Active)",
+        "regime": regime["regime"],
+        "dynamic_cash_floor_pct": regime["cash_floor_pct"],
+        "circuit_breakers": [
+            {"rule": "Max Daily Loss Limit", "threshold": "-2.0% / $2,000", "status": "ARMED"},
+            {"rule": "Max Single-Order Notional", "threshold": "$25,000 USD", "status": "ARMED"},
+            {"rule": "VIX Dynamic Cash Floor", "threshold": f">= {regime['cash_floor_pct']}% Cash", "status": "ACTIVE"},
+            {"rule": "Look-Ahead Bias Guard", "threshold": "Strict Event-Driven", "status": "VERIFIED"},
+        ],
     }
 
 

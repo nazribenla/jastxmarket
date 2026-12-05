@@ -60,6 +60,13 @@ interface ScreenerSignal {
   confidence: number;
 }
 
+interface VaultStatus {
+  vault_state: string;
+  execution_gate: string;
+  dynamic_cash_floor_pct: number;
+  circuit_breakers: Array<{ rule: string; threshold: string; status: string }>;
+}
+
 interface RegimeInfo {
   regime: "RISK_ON" | "CAUTIOUS" | "RISK_OFF";
   vix: number;
@@ -201,6 +208,7 @@ export default function QuantWorkbench() {
     storage: "ArcticDB",
   });
   const [regime, setRegime] = useState<RegimeInfo | null>(null);
+  const [vault, setVault] = useState<VaultStatus | null>(null);
   const [screener, setScreener] = useState<ScreenerSignal[]>([]);
 
   // Core shared state
@@ -252,6 +260,11 @@ export default function QuantWorkbench() {
     fetch(`${API_BASE}/ai/regime?data_source=yahoo`)
       .then((r) => r.json())
       .then((d) => setRegime(d))
+      .catch(() => {});
+
+    fetch(`${API_BASE}/vault/status?data_source=yahoo`)
+      .then((r) => r.json())
+      .then((d) => setVault(d))
       .catch(() => {});
 
     fetch(`${API_BASE}/ai/screener?data_source=yahoo`)
@@ -460,14 +473,14 @@ export default function QuantWorkbench() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-wider text-white">
-                  JASTX <span className="text-emerald-400">TERMINAL</span>
+                  JASTX <span className="text-emerald-400">MARKET</span>
                 </h1>
                 <span className="rounded bg-violet-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-300 ring-1 ring-violet-500/40">
-                  v0.3 AI QUANT
+                  v0.4 · BY NOKI QUANT GROUP
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                NautilusTrader Rust Core · Man Group ArcticDB · 4-Agent Risk-Aware Desk
+                Born from TradingView DNA · NautilusTrader Rust · Man Group ArcticDB · Capital Vault
               </p>
             </div>
           </div>
@@ -956,6 +969,39 @@ export default function QuantWorkbench() {
                   </p>
                 )}
               </div>
+
+              {/* Capital Vault & Hard-Coded Circuit Breakers */}
+              {vault && (
+                <div className="terminal-panel rounded-xl border-emerald-500/25 p-4">
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                        Capital Vault &amp; Circuit Breakers
+                      </h2>
+                    </div>
+                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                      {vault.vault_state}
+                    </span>
+                  </div>
+                  <div className="mb-2.5 rounded bg-slate-950/80 px-2.5 py-1.5 font-mono text-[10px] text-cyan-300">
+                    GATE: {vault.execution_gate}
+                  </div>
+                  <div className="space-y-1.5 font-mono text-[11px]">
+                    {vault.circuit_breakers.map((cb) => (
+                      <div
+                        key={cb.rule}
+                        className="flex items-center justify-between rounded border border-slate-800/80 bg-slate-950/70 px-2.5 py-1.5"
+                      >
+                        <span className="text-slate-300">{cb.rule}</span>
+                        <span className="text-emerald-400">
+                          {cb.threshold} · {cb.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </aside>
           </div>
         )}
