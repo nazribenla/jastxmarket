@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Menu, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import LiquidityHeatmapCanvas from "@/components/LiquidityHeatmapCanvas";
 import VaultReservesPanel from "@/components/VaultReservesPanel";
@@ -186,6 +186,7 @@ export default function InteractiveHome() {
   const [scrollPct, setScrollPct] = useState(0);
   const [activeFeedIdx, setActiveFeedIdx] = useState(0);
   const [liveLatency, setLiveLatency] = useState("0.038");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -219,7 +220,7 @@ export default function InteractiveHome() {
 
       {/* Architectural Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060608]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-6 lg:px-10">
+        <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between px-4 sm:h-16 sm:px-6 lg:px-10">
           <Link href="/" className="group flex items-center gap-3">
             <img
               src="/logo.png"
@@ -261,7 +262,7 @@ export default function InteractiveHome() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
             <a
               href="https://github.com/nazribenla/jastxmarket"
@@ -273,51 +274,118 @@ export default function InteractiveHome() {
             </a>
             <Link
               href="/terminal"
-              className="group inline-flex items-center gap-1.5 bg-white px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#060608] transition-all duration-200 hover:bg-[#e4e4e7]"
+              className="group inline-flex items-center gap-1 bg-white px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#060608] transition-all duration-200 hover:bg-[#e4e4e7] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-[11px]"
             >
               {t("home.nav.terminal")}
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="flex h-8 w-8 items-center justify-center border border-white/[0.14] bg-[#0a0b10] text-slate-200 transition hover:border-[#c6a46c]/60 hover:text-white md:hidden"
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Slide-Down Drawer Menu */}
+        {mobileMenuOpen && (
+          <div className="border-t border-white/[0.08] bg-[#08090d]/95 px-4 py-4 backdrop-blur-xl md:hidden">
+            <div className="flex flex-col space-y-2.5 text-sm">
+              <a
+                href="#architecture"
+                onClick={() => setMobileMenuOpen(false)}
+                className="border-b border-white/[0.06] py-2 text-slate-300 hover:text-white"
+              >
+                {t("home.nav.architecture")}
+              </a>
+              <a
+                href="#liquidity"
+                onClick={() => setMobileMenuOpen(false)}
+                className="border-b border-white/[0.06] py-2 text-slate-300 hover:text-white"
+              >
+                {t("home.nav.liquidity")}
+              </a>
+              <a
+                href="#engines"
+                onClick={() => setMobileMenuOpen(false)}
+                className="border-b border-white/[0.06] py-2 text-slate-300 hover:text-white"
+              >
+                {t("home.nav.engines")}
+              </a>
+              <a
+                href="#pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="border-b border-white/[0.06] py-2 text-slate-300 hover:text-white"
+              >
+                {t("home.nav.pricing")}
+              </a>
+              <Link
+                href="/manifesto"
+                onClick={() => setMobileMenuOpen(false)}
+                className="border-b border-white/[0.06] py-2 text-slate-300 hover:text-white"
+              >
+                {t("home.nav.research")}
+              </Link>
+              <Link
+                href="/trade"
+                onClick={() => setMobileMenuOpen(false)}
+                className="border-b border-white/[0.06] py-2 font-semibold text-emerald-400"
+              >
+                {t("home.nav.trade")}
+              </Link>
+              <a
+                href="https://www.jastxmarket.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between py-2 text-[#c6a46c]"
+              >
+                <span>{t("nav.tradingPortal")}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* HERO SECTION */}
       <section className="relative border-b border-white/[0.08]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(198,164,108,0.10),transparent)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(198,164,108,0.12),transparent)] animate-ambient" />
 
         <div className="relative mx-auto grid max-w-[1380px] grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
           {/* Left Editorial Column */}
-          <div className="flex flex-col justify-between px-6 py-16 lg:col-span-7 lg:px-10 lg:py-24">
+          <div className="flex flex-col justify-between px-4 py-10 sm:px-6 sm:py-16 lg:col-span-7 lg:px-10 lg:py-24">
             <div>
-              <div className="mb-8 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6a46c]">
-                <span className="h-px w-8 bg-[#c6a46c]" />
+              <div className="mb-6 flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#c6a46c] sm:mb-8 sm:gap-3 sm:text-[11px]">
+                <span className="h-px w-6 bg-[#c6a46c] sm:w-8" />
                 <span>NOKI Automated Quantitative Research Group · JASTX.COM</span>
               </div>
 
-              <h1 className="font-display text-[48px] font-semibold leading-[0.98] tracking-[-0.04em] text-white sm:text-[64px] lg:text-[74px]">
+              <h1 className="font-display text-[36px] font-semibold leading-[1.03] tracking-[-0.035em] text-white sm:text-[58px] lg:text-[74px]">
                 {t("home.hero.title1")}
-                <span className="mt-2 block text-[#8a8f98]">
+                <span className="mt-1.5 block text-[#8a8f98] sm:mt-2">
                   {t("home.hero.title2")}
                 </span>
               </h1>
 
-              <p className="mt-8 max-w-xl text-[16px] leading-[1.7] text-[#8a8f98]">
+              <p className="mt-5 max-w-xl text-[14.5px] leading-[1.7] text-[#8a8f98] sm:mt-8 sm:text-[16px]">
                 {t("home.hero.desc")}
               </p>
 
               {/* High-Contrast Monochrome + Champagne CTAs with tactile hover motion */}
-              <div className="mt-10 flex flex-wrap items-center gap-3.5">
+              <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <Link
                   href="/terminal"
-                  className="group inline-flex items-center gap-2.5 bg-white px-6 py-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#060608] transition-all duration-200 hover:bg-[#e4e4e7]"
+                  className="group inline-flex w-full items-center justify-center gap-2.5 bg-white px-6 py-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#060608] transition-all duration-200 hover:bg-[#e4e4e7] active:scale-[0.99] sm:w-auto"
                 >
                   {t("home.hero.ctaTerminal")}
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/trade"
-                  className="group inline-flex items-center gap-2 border border-[#c6a46c]/50 bg-[#c6a46c]/[0.07] px-6 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#e5cba0] transition-all duration-200 hover:border-[#c6a46c] hover:bg-[#c6a46c]/15"
+                  className="group inline-flex w-full items-center justify-center gap-2 border border-[#c6a46c]/50 bg-[#c6a46c]/[0.07] px-6 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#e5cba0] transition-all duration-200 hover:border-[#c6a46c] hover:bg-[#c6a46c]/15 active:scale-[0.99] sm:w-auto"
                 >
                   {t("home.hero.ctaTrade")}
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -326,7 +394,7 @@ export default function InteractiveHome() {
                   href="https://github.com/nazribenla/jastxmarket"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 border border-white/[0.12] px-5 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#a1a1aa] transition-all duration-200 hover:border-white/30 hover:text-white"
+                  className="inline-flex w-full items-center justify-center gap-2 border border-white/[0.12] px-5 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#a1a1aa] transition-all duration-200 hover:border-white/30 hover:text-white sm:w-auto"
                 >
                   {t("home.hero.ctaSource")}
                 </a>
@@ -334,28 +402,28 @@ export default function InteractiveHome() {
             </div>
 
             {/* Bottom Live Telemetry Strip */}
-            <div className="mt-16 grid grid-cols-3 border-t border-white/[0.08] pt-8">
-              <div className="pr-4">
-                <div className="font-mono text-[22px] font-semibold tracking-tight text-white tabular-nums">
+            <div className="mt-10 grid grid-cols-3 border-t border-white/[0.08] pt-6 sm:mt-16 sm:pt-8">
+              <div className="pr-2 sm:pr-4">
+                <div className="font-mono text-[16px] font-semibold tracking-tight text-white tabular-nums sm:text-[22px]">
                   {liveLatency}ms
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6b7280]">
+                <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#6b7280] sm:text-[10px] sm:tracking-[0.16em]">
                   Rust OMS Dispatch
                 </div>
               </div>
-              <div className="border-l border-white/[0.08] px-5">
-                <div className="font-mono text-[22px] font-semibold tracking-tight text-white tabular-nums">
+              <div className="border-l border-white/[0.08] px-3 sm:px-5">
+                <div className="font-mono text-[16px] font-semibold tracking-tight text-white tabular-nums sm:text-[22px]">
                   ArcticDB
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6b7280]">
+                <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#6b7280] sm:text-[10px] sm:tracking-[0.16em]">
                   Man Group v7.1
                 </div>
               </div>
-              <div className="border-l border-white/[0.08] pl-5">
-                <div className="font-mono text-[22px] font-semibold tracking-tight text-[#c6a46c] tabular-nums">
+              <div className="border-l border-white/[0.08] pl-3 sm:pl-5">
+                <div className="font-mono text-[16px] font-semibold tracking-tight text-[#c6a46c] tabular-nums sm:text-[22px]">
                   4-Agent AI
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6b7280]">
+                <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#6b7280] sm:text-[10px] sm:tracking-[0.16em]">
                   Adversarial Desk
                 </div>
               </div>

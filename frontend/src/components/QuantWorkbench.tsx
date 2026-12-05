@@ -493,7 +493,7 @@ export default function QuantWorkbench() {
           </a>
 
           {/* Terminal Mode Tabs */}
-          <nav className="flex items-center rounded-lg border border-slate-800 bg-slate-950/90 p-1 text-xs">
+          <nav className="no-scrollbar flex max-w-full items-center overflow-x-auto whitespace-nowrap rounded-lg border border-slate-800 bg-slate-950/90 p-1 text-xs">
             <button
               type="button"
               onClick={() => setTab("ai_desk")}
