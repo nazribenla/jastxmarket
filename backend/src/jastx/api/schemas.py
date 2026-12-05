@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 class BacktestRunRequest(BaseModel):
     symbol: str = Field(default="AAPL", min_length=1, max_length=12, description="US equity or ETF ticker")
-    strategy_id: Literal["ema_cross", "rsi_reversion"] = Field(default="ema_cross")
+    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum"] = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
@@ -57,3 +57,33 @@ class BacktestRunResponse(BaseModel):
     metrics: BacktestMetrics
     equity_curve: list[EquityPoint]
     trades: list[TradeRecord]
+
+
+class OptimizeRequest(BaseModel):
+    symbol: str = Field(default="AAPL", min_length=1, max_length=12)
+    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum"] = Field(default="ema_cross")
+    start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
+    data_source: Literal["yahoo", "synthetic"] = Field(default="yahoo")
+    sort_by: Literal["sharpe_ratio", "total_return_pct", "cagr_pct"] = Field(default="sharpe_ratio")
+
+
+class OptimizationEntry(BaseModel):
+    params: dict[str, Any]
+    total_return_pct: float
+    cagr_pct: float
+    sharpe_ratio: float
+    max_drawdown_pct: float
+    win_rate_pct: float
+    total_orders: int
+    final_equity: float
+
+
+class OptimizeResponse(BaseModel):
+    engine: str
+    symbol: str
+    strategy_id: str
+    evaluated_sets: int
+    sort_by: str
+    results: list[OptimizationEntry]

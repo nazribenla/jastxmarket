@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Play,
   ShieldCheck,
+  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -35,7 +36,7 @@ interface StrategyParam {
 }
 
 interface StrategyMeta {
-  id: "ema_cross" | "rsi_reversion";
+  id: "ema_cross" | "rsi_reversion" | "macd_momentum";
   name: string;
   description: string;
   params: StrategyParam[];
@@ -90,6 +91,26 @@ interface BacktestResult {
   trades: TradeRecord[];
 }
 
+interface OptimizationEntry {
+  params: Record<string, number>;
+  total_return_pct: number;
+  cagr_pct: number;
+  sharpe_ratio: number;
+  max_drawdown_pct: number;
+  win_rate_pct: number;
+  total_orders: number;
+  final_equity: number;
+}
+
+interface OptimizeResult {
+  engine: string;
+  symbol: string;
+  strategy_id: string;
+  evaluated_sets: number;
+  sort_by: string;
+  results: OptimizationEntry[];
+}
+
 const DEFAULT_WATCHLIST: WatchlistItem[] = [
   { symbol: "AAPL", name: "Apple Inc.", category: "US Equity", venue: "XNAS" },
   { symbol: "NVDA", name: "NVIDIA Corp.", category: "US Equity", venue: "XNAS" },
@@ -105,7 +126,7 @@ export default function QuantWorkbench() {
   const [strategies, setStrategies] = useState<StrategyMeta[]>([]);
 
   const [symbol, setSymbol] = useState<string>("AAPL");
-  const [strategyId, setStrategyId] = useState<"ema_cross" | "rsi_reversion">("ema_cross");
+  const [strategyId, setStrategyId] = useState<"ema_cross" | "rsi_reversion" | "macd_momentum">("ema_cross");
   const [startDate, setStartDate] = useState<string>("2024-01-01");
   const [endDate, setEndDate] = useState<string>("2025-12-31");
   const [initialCapital, setInitialCapital] = useState<number>(100000);
@@ -117,8 +138,10 @@ export default function QuantWorkbench() {
   });
 
   const [loading, setLoading] = useState<boolean>(false);
+  const [optimizing, setOptimizing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BacktestResult | null>(null);
+  const [optResult, setOptResult] = useState<OptimizeResult | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE}/health`)
@@ -145,8 +168,9 @@ export default function QuantWorkbench() {
 
   const currentStrategy = strategies.find((s) => s.id === strategyId);
 
-  const handleStrategyChange = (nextId: "ema_cross" | "rsi_reversion") => {
+  const handleStrategyChange = (nextId: "ema_cross" | "rsi_reversion" | "macd_momentum") => {
     setStrategyId(nextId);
+    setOptResult(null);
     const found = strategies.find((s) => s.id === nextId);
     if (found) {
       const defaults: Record<string, number> = {};
@@ -156,12 +180,14 @@ export default function QuantWorkbench() {
       setParams(defaults);
     } else if (nextId === "rsi_reversion") {
       setParams({ rsi_period: 14, oversold: 35, overbought: 65, allocation_pct: 0.95 });
+    } else if (nextId === "macd_momentum") {
+      setParams({ fast_period: 12, slow_period: 26, signal_period: 9, allocation_pct: 0.95 });
     } else {
       setParams({ fast_ema_period: 10, slow_ema_period: 30, allocation_pct: 0.95 });
     }
   };
 
-  const handleRunBacktest = async () => {
+  const handleRunBacktest = async (overrideParams?: Record<string, number>) => {
     setLoading(true);
     setError(null);
     try {
@@ -174,7 +200,7 @@ export default function QuantWorkbench() {
           start_date: startDate,
           end_date: endDate,
           initial_capital: Number(initialCapital),
-          params,
+          params: overrideParams || params,
           data_source: dataSource,
         }),
       });
@@ -187,6 +213,35 @@ export default function QuantWorkbench() {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRunOptimize = async () => {
+    setOptimizing(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/backtest/optimize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          symbol: symbol.trim().toUpperCase(),
+          strategy_id: strategyId,
+          start_date: startDate,
+          end_date: endDate,
+          initial_capital: Number(initialCapital),
+          data_source: dataSource,
+          sort_by: "sharpe_ratio",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Optimization failed");
+      }
+      setOptResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setOptimizing(false);
     }
   };
 
@@ -293,12 +348,15 @@ export default function QuantWorkbench() {
             <select
               value={strategyId}
               onChange={(e) =>
-                handleStrategyChange(e.target.value as "ema_cross" | "rsi_reversion")
+                handleStrategyChange(
+                  e.target.value as "ema_cross" | "rsi_reversion" | "macd_momentum"
+                )
               }
               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
             >
               <option value="ema_cross">EMA Trend Crossover (NautilusTrader)</option>
               <option value="rsi_reversion">RSI Mean Reversion (NautilusTrader)</option>
+              <option value="macd_momentum">MACD Momentum Crossover (NautilusTrader)</option>
             </select>
             {currentStrategy && (
               <p className="text-xs leading-relaxed text-slate-400">
@@ -379,19 +437,97 @@ export default function QuantWorkbench() {
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleRunBacktest}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Play className="h-4 w-4 fill-current" />
-            {loading ? "Running NautilusTrader Engine..." : "Run Backtest"}
-          </button>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => handleRunBacktest()}
+              disabled={loading || optimizing}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              {loading ? "Running..." : "Run Backtest"}
+            </button>
+            <button
+              type="button"
+              onClick={handleRunOptimize}
+              disabled={loading || optimizing}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-sky-500/50 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-300 transition hover:bg-sky-500/25 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" />
+              {optimizing ? "Optimizing..." : "Grid Optimize"}
+            </button>
+          </div>
         </section>
 
         {/* Right Analytics Dashboard */}
         <section className="space-y-6 lg:col-span-8">
+          {optResult && (
+            <div className="rounded-xl border border-sky-500/30 bg-[#111827]/90 p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-sky-300">
+                    Parameter Grid Optimization Leaderboard ({optResult.symbol})
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Evaluated {optResult.evaluated_sets} parameter sets on NautilusTrader · Ranked by Sharpe Ratio
+                  </p>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-800 text-slate-400">
+                    <tr>
+                      <th className="py-2 pr-3">Rank</th>
+                      <th className="py-2 pr-3">Parameters</th>
+                      <th className="py-2 pr-3 text-right">Sharpe</th>
+                      <th className="py-2 pr-3 text-right">Return</th>
+                      <th className="py-2 pr-3 text-right">Max DD</th>
+                      <th className="py-2 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 font-mono">
+                    {optResult.results.slice(0, 6).map((row, i) => (
+                      <tr key={i} className="hover:bg-slate-800/40">
+                        <td className="py-2 pr-3 text-slate-400">#{i + 1}</td>
+                        <td className="py-2 pr-3 text-slate-200">
+                          {Object.entries(row.params)
+                            .filter(([k]) => k !== "allocation_pct")
+                            .map(([k, v]) => `${k.replace(/_period|_ema/g, "")}=${v}`)
+                            .join(", ")}
+                        </td>
+                        <td className="py-2 pr-3 text-right text-sky-300">
+                          {row.sharpe_ratio.toFixed(2)}
+                        </td>
+                        <td
+                          className={`py-2 pr-3 text-right ${
+                            row.total_return_pct >= 0 ? "text-emerald-400" : "text-rose-400"
+                          }`}
+                        >
+                          {row.total_return_pct >= 0 ? "+" : ""}
+                          {row.total_return_pct}%
+                        </td>
+                        <td className="py-2 pr-3 text-right text-rose-400">
+                          {row.max_drawdown_pct}%
+                        </td>
+                        <td className="py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setParams(row.params);
+                              handleRunBacktest(row.params);
+                            }}
+                            className="rounded bg-emerald-500/20 px-2 py-1 text-[11px] font-sans font-medium text-emerald-300 transition hover:bg-emerald-500/30"
+                          >
+                            Apply &amp; Run
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
           {!result ? (
             <div className="flex min-h-[460px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#111827]/40 p-10 text-center">
               <Activity className="mb-4 h-10 w-10 text-emerald-400/70" />

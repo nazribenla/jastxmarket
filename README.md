@@ -1,5 +1,6 @@
 # JASTX Market — Open-Source Quantitative Stock Trading Platform
 
+[![CI](https://github.com/nazribenla/jastxmarket/actions/workflows/ci.yml/badge.svg)](https://github.com/nazribenla/jastxmarket/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Engine: NautilusTrader](https://img.shields.io/badge/Engine-NautilusTrader-0ea5e9.svg)](https://github.com/nautechsystems/nautilus_trader)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](https://www.python.org/)
@@ -24,6 +25,8 @@ While **NautilusTrader** delivers deterministic, nanosecond-grade Rust/Python ba
 - **Built-In Nautilus Strategies**:
   - `EMA Trend Crossover` (`EmaCrossStrategy`)
   - `RSI Mean Reversion` (`RsiReversionStrategy`)
+  - `MACD Momentum Crossover` (`MacdMomentumStrategy`)
+- **One-Click Grid Optimization**: Fast in-memory parameter grid search ranked by Sharpe Ratio, Total Return, or CAGR with one-click *Apply & Run*.
 - **MIT Licensed & Extensible**: Clean decoupled architecture ready for Interactive Brokers (IBKR), custom factor pipelines, and AI strategy copilots.
 
 ---
@@ -104,6 +107,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser, pick a 
 | `GET` | `/api/v1/market/watchlist` | Popular US equities & ETFs watchlist |
 | `GET` | `/api/v1/strategies` | Available strategies and parameter schemas |
 | `POST` | `/api/v1/backtest/run` | Execute an event-driven NautilusTrader backtest |
+| `POST` | `/api/v1/backtest/optimize` | Run a parameter grid search and rank top sets |
 
 ---
 

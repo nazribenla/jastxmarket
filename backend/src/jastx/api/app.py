@@ -7,10 +7,20 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from jastx import __version__
-from jastx.api.schemas import BacktestRunRequest, BacktestRunResponse
+from jastx.api.schemas import (
+    BacktestRunRequest,
+    BacktestRunResponse,
+    OptimizeRequest,
+    OptimizeResponse,
+)
 from jastx.config import settings
 from jastx.data.yahoo import POPULAR_US_SYMBOLS
-from jastx.engine.backtester import STRATEGY_CATALOG, BacktestRequestParams, run_backtest
+from jastx.engine.backtester import (
+    STRATEGY_CATALOG,
+    BacktestRequestParams,
+    optimize_strategy_grid,
+    run_backtest,
+)
 
 app = FastAPI(
     title=settings.app_name,
@@ -66,3 +76,21 @@ def execute_backtest(payload: BacktestRunRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Backtest execution failed: {exc}") from exc
+
+
+@app.post(f"{settings.api_prefix}/backtest/optimize", response_model=OptimizeResponse)
+def execute_optimization(payload: OptimizeRequest) -> dict:
+    try:
+        return optimize_strategy_grid(
+            symbol=payload.symbol,
+            strategy_id=payload.strategy_id,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            initial_capital=payload.initial_capital,
+            data_source=payload.data_source,
+            sort_by=payload.sort_by,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Optimization failed: {exc}") from exc

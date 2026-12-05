@@ -25,6 +25,7 @@ from jastx.data.yahoo import (
     generate_synthetic_ohlcv,
 )
 from jastx.strategies.ema_cross import EmaCrossConfig, EmaCrossStrategy
+from jastx.strategies.macd_momentum import MacdMomentumConfig, MacdMomentumStrategy
 from jastx.strategies.rsi_reversion import RsiReversionConfig, RsiReversionStrategy
 
 STRATEGY_CATALOG = [
@@ -46,6 +47,17 @@ STRATEGY_CATALOG = [
             {"name": "rsi_period", "label": "RSI Period", "type": "integer", "default": 14, "min": 2, "max": 50},
             {"name": "oversold", "label": "Oversold Threshold", "type": "number", "default": 35.0, "min": 5.0, "max": 49.0},
             {"name": "overbought", "label": "Overbought Threshold", "type": "number", "default": 65.0, "min": 51.0, "max": 95.0},
+            {"name": "allocation_pct", "label": "Capital Allocation", "type": "number", "default": 0.95, "min": 0.1, "max": 1.0},
+        ],
+    },
+    {
+        "id": "macd_momentum",
+        "name": "MACD Momentum Crossover",
+        "description": "Long-only MACD histogram momentum strategy built with NautilusTrader EMA signal lines.",
+        "params": [
+            {"name": "fast_period", "label": "Fast EMA", "type": "integer", "default": 12, "min": 2, "max": 50},
+            {"name": "slow_period", "label": "Slow EMA", "type": "integer", "default": 26, "min": 5, "max": 120},
+            {"name": "signal_period", "label": "Signal Period", "type": "integer", "default": 9, "min": 2, "max": 40},
             {"name": "allocation_pct", "label": "Capital Allocation", "type": "number", "default": 0.95, "min": 0.1, "max": 1.0},
         ],
     },
@@ -136,6 +148,22 @@ def run_backtest(req: BacktestRequestParams) -> dict[str, Any]:
                     rsi_period=int(params.get("rsi_period", 14)),
                     oversold=oversold,
                     overbought=overbought,
+                    allocation_pct=float(params.get("allocation_pct", 0.95)),
+                )
+            )
+        elif req.strategy_id == "macd_momentum":
+            fast_p = int(params.get("fast_period", 12))
+            slow_p = int(params.get("slow_period", 26))
+            signal_p = int(params.get("signal_period", 9))
+            if fast_p >= slow_p:
+                raise ValueError("fast_period must be strictly less than slow_period.")
+            strategy = MacdMomentumStrategy(
+                MacdMomentumConfig(
+                    instrument_id=instrument.id,
+                    bar_type=bar_type,
+                    fast_period=fast_p,
+                    slow_period=slow_p,
+                    signal_period=signal_p,
                     allocation_pct=float(params.get("allocation_pct", 0.95)),
                 )
             )
@@ -252,3 +280,79 @@ def run_backtest(req: BacktestRequestParams) -> dict[str, Any]:
         }
     finally:
         engine.dispose()
+
+
+def optimize_strategy_grid(
+    symbol: str,
+    strategy_id: str,
+    start_date: str,
+    end_date: str,
+    initial_capital: float = 100_000.0,
+    data_source: str = "yahoo",
+    sort_by: str = "sharpe_ratio",
+) -> dict[str, Any]:
+    """Run a fast parameter grid search on NautilusTrader and rank top parameter sets."""
+    if strategy_id == "ema_cross":
+        candidates = [
+            {"fast_ema_period": f, "slow_ema_period": s, "allocation_pct": 0.95}
+            for f in (5, 10, 15, 20)
+            for s in (20, 30, 50, 80)
+            if f < s
+        ]
+    elif strategy_id == "rsi_reversion":
+        candidates = [
+            {"rsi_period": p, "oversold": lo, "overbought": hi, "allocation_pct": 0.95}
+            for p in (10, 14, 21)
+            for lo, hi in ((25.0, 75.0), (30.0, 70.0), (35.0, 65.0))
+        ]
+    elif strategy_id == "macd_momentum":
+        candidates = [
+            {"fast_period": f, "slow_period": s, "signal_period": sig, "allocation_pct": 0.95}
+            for f, s in ((8, 21), (12, 26), (16, 35))
+            for sig in (7, 9, 12)
+        ]
+    else:
+        raise ValueError(f"Unsupported strategy_id for optimization: '{strategy_id}'.")
+
+    # Pre-warm Parquet cache once so subsequent runs are purely in-memory / local disk
+    if data_source == "yahoo":
+        fetch_equity_ohlcv(symbol=symbol, start=start_date, end=end_date, use_cache=True)
+
+    runs: list[dict[str, Any]] = []
+    for cand in candidates:
+        res = run_backtest(
+            BacktestRequestParams(
+                symbol=symbol,
+                strategy_id=strategy_id,
+                start_date=start_date,
+                end_date=end_date,
+                initial_capital=initial_capital,
+                params=cand,
+                data_source=data_source,
+            )
+        )
+        m = res["metrics"]
+        runs.append(
+            {
+                "params": cand,
+                "total_return_pct": m["total_return_pct"],
+                "cagr_pct": m["cagr_pct"],
+                "sharpe_ratio": m["sharpe_ratio"],
+                "max_drawdown_pct": m["max_drawdown_pct"],
+                "win_rate_pct": m["win_rate_pct"],
+                "total_orders": m["total_orders"],
+                "final_equity": m["final_equity"],
+            }
+        )
+
+    valid_sort = sort_by if sort_by in ("sharpe_ratio", "total_return_pct", "cagr_pct") else "sharpe_ratio"
+    runs.sort(key=lambda item: item[valid_sort], reverse=True)
+
+    return {
+        "engine": "NautilusTrader",
+        "symbol": symbol.strip().upper(),
+        "strategy_id": strategy_id,
+        "evaluated_sets": len(runs),
+        "sort_by": valid_sort,
+        "results": runs[:10],
+    }

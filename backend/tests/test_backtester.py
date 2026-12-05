@@ -67,3 +67,38 @@ def test_rsi_reversion_api_synthetic():
     assert body["symbol"] == "SPY"
     assert body["metrics"]["initial_capital"] == 50000.0
     assert len(body["equity_curve"]) > 200
+
+
+def test_macd_momentum_and_grid_optimizer():
+    res = client.post(
+        "/api/v1/backtest/run",
+        json={
+            "symbol": "NVDA",
+            "strategy_id": "macd_momentum",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "initial_capital": 100000,
+            "params": {"fast_period": 12, "slow_period": 26, "signal_period": 9},
+            "data_source": "synthetic",
+        },
+    )
+    assert res.status_code == 200
+    assert res.json()["bars_processed"] > 200
+
+    opt = client.post(
+        "/api/v1/backtest/optimize",
+        json={
+            "symbol": "AAPL",
+            "strategy_id": "macd_momentum",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "initial_capital": 100000,
+            "data_source": "synthetic",
+            "sort_by": "sharpe_ratio",
+        },
+    )
+    assert opt.status_code == 200
+    body = opt.json()
+    assert body["evaluated_sets"] == 9
+    assert len(body["results"]) == 9
+    assert body["results"][0]["sharpe_ratio"] >= body["results"][-1]["sharpe_ratio"]
