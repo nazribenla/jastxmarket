@@ -27,6 +27,7 @@ from jastx.api.schemas import (
 )
 from jastx.config import settings
 from jastx.data.quotes import get_crypto_perp_quote, get_unified_quote
+from jastx.data.vault_reserves import get_vault_reserves
 from jastx.data.yahoo import POPULAR_US_SYMBOLS
 from jastx.engine.backtester import (
     STRATEGY_CATALOG,
@@ -81,6 +82,12 @@ def vault_status(data_source: str = "yahoo") -> dict:
             {"rule": "Look-Ahead Bias Guard", "threshold": "Strict Event-Driven", "status": "VERIFIED"},
         ],
     }
+
+
+@app.get(f"{settings.api_prefix}/vault/reserves")
+def vault_reserves() -> dict:
+    """Privacy-safe live on-chain custody reserves (no wallet address exposed)."""
+    return get_vault_reserves()
 
 
 @app.get(f"{settings.api_prefix}/market/watchlist")

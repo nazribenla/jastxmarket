@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import LiquidityHeatmapCanvas from "@/components/LiquidityHeatmapCanvas";
+import VaultReservesPanel from "@/components/VaultReservesPanel";
 import { useI18n } from "@/i18n/I18nProvider";
 
 const TICKER_ITEMS = [
@@ -426,6 +427,9 @@ export default function InteractiveHome() {
           ))}
         </div>
       </div>
+
+      {/* LIVE ON-CHAIN CUSTODY ASSET RESERVES (ADDRESS REDACTED) */}
+      <VaultReservesPanel />
 
       {/* SECTION 01: THREE-PILLAR ARCHITECTURAL SHOWCASE */}
       <section id="architecture" className="border-b border-white/[0.08]">

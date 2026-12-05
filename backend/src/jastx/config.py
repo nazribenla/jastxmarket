@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     oms_max_single_order_usd: float = 50_000.0
     deposit_webhook_secret: str = "jastx-dev-webhook-secret-change-in-prod"
     wallet_challenge_ttl_seconds: int = 300
+    treasury_wallet_address: str = ""
+    eth_rpc_urls: str = (
+        "https://ethereum-rpc.publicnode.com,"
+        "https://eth.merkle.io,"
+        "https://1rpc.io/eth,"
+        "https://eth.drpc.org"
+    )
     finnhub_api_keys: str = ""  # Comma-separated Finnhub free keys for round-robin rotation
     quote_cache_ttl_seconds: int = 60
     openai_api_key: str = ""

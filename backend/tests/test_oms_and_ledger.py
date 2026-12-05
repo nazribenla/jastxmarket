@@ -408,3 +408,29 @@ def test_crypto_perp_symbol_normalization() -> None:
     assert normalize_crypto_perp_pair("BTCUSDT-PERP") == ("BTCUSDT", "BTC-USDT-SWAP")
     assert normalize_crypto_perp_pair("ETH-USDT-SWAP") == ("ETHUSDT", "ETH-USDT-SWAP")
     assert normalize_crypto_perp_pair("SOL") == ("SOLUSDT", "SOL-USDT-SWAP")
+
+
+def test_vault_reserves_never_exposes_wallet_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    import jastx.data.vault_reserves as vr
+
+    secret_addr = "0x1111111111111111111111111111111111111111"
+    monkeypatch.setattr(vr.settings, "treasury_wallet_address", secret_addr)
+    monkeypatch.setattr(vr, "_RESERVES_CACHE", None)
+    monkeypatch.setattr(
+        vr,
+        "_query_rpc_balances",
+        lambda _w, _r: {"ETH": 100.0, "USDT": 500_000.0, "USDC": 250_000.0},
+    )
+    monkeypatch.setattr(
+        vr,
+        "_get_live_token_price",
+        lambda sym, stable: (stable, 0.0) if stable is not None else (3_000.0, 2.5),
+    )
+
+    res = vr.get_vault_reserves(force_refresh=True)
+    serialized = json.dumps(res).lower()
+    assert res["status"] == "VERIFIED_ONCHAIN"
+    assert res["total_usd"] == pytest.approx(1_050_000.0, abs=1e-2)
+    assert len(res["assets"]) == 3
+    assert secret_addr not in serialized
+    assert "0x" not in serialized
