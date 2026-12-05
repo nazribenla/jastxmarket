@@ -7,7 +7,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from jastx import __version__
+from jastx.ai.analyst import analyze_backtest_result
 from jastx.api.schemas import (
+    AiAnalyzeRequest,
+    AiAnalyzeResponse,
     BacktestRunRequest,
     BacktestRunResponse,
     OptimizeRequest,
@@ -126,3 +129,12 @@ def execute_portfolio_backtest(payload: PortfolioBacktestRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Portfolio backtest failed: {exc}") from exc
+
+
+@app.post(f"{settings.api_prefix}/ai/analyze", response_model=AiAnalyzeResponse)
+def execute_ai_analysis(payload: AiAnalyzeRequest) -> dict:
+    return analyze_backtest_result(
+        symbol=payload.symbol,
+        strategy_id=payload.strategy_id,
+        metrics=payload.metrics,
+    )

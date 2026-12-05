@@ -123,3 +123,32 @@ def test_portfolio_backtest_api_synthetic():
     assert len(body["allocations"]) == 3
     assert body["metrics"]["initial_capital"] == 150000.0
     assert len(body["equity_curve"]) > 200
+
+
+def test_ai_analyze_and_ibkr_guardrails():
+    from jastx.live.ibkr_runner import build_ibkr_node_spec
+
+    spec = build_ibkr_node_spec(symbol="AAPL", strategy_id="ema_cross", ib_port=7497, paper_mode=True)
+    assert spec.trader_id == "JASTX-IBKR-PAPER"
+    assert spec.guardrails.paper_mode is True
+
+    res = client.post(
+        "/api/v1/ai/analyze",
+        json={
+            "symbol": "AAPL",
+            "strategy_id": "ema_cross",
+            "metrics": {
+                "total_return_pct": 24.5,
+                "benchmark_return_pct": 18.2,
+                "sharpe_ratio": 1.35,
+                "max_drawdown_pct": -11.4,
+                "win_rate_pct": 58.0,
+                "total_orders": 14,
+            },
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grade"] in ("A", "B+", "B", "C", "D")
+    assert body["alpha_pct"] == 6.3
+    assert len(body["recommendations"]) >= 1

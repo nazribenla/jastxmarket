@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
+  Bot,
   CandlestickChart,
   ExternalLink,
   Layers,
@@ -160,6 +161,16 @@ interface PortfolioResult {
   equity_curve: EquityPoint[];
 }
 
+interface AiReport {
+  provider: string;
+  grade: string;
+  alpha_pct: number;
+  summary: string;
+  strengths: string[];
+  risks: string[];
+  recommendations: string[];
+}
+
 const DEFAULT_WATCHLIST: WatchlistItem[] = [
   { symbol: "AAPL", name: "Apple Inc.", category: "US Equity", venue: "XNAS" },
   { symbol: "NVDA", name: "NVIDIA Corp.", category: "US Equity", venue: "XNAS" },
@@ -205,9 +216,11 @@ export default function QuantWorkbench() {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [optimizing, setOptimizing] = useState<boolean>(false);
+  const [analyzing, setAnalyzing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BacktestResult | null>(null);
   const [optResult, setOptResult] = useState<OptimizeResult | null>(null);
+  const [aiReport, setAiReport] = useState<AiReport | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE}/health`)
@@ -313,11 +326,33 @@ export default function QuantWorkbench() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Backtest request failed");
         setResult(data);
+        setAiReport(null);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRunAiAnalysis = async () => {
+    if (!result) return;
+    setAnalyzing(true);
+    try {
+      const res = await fetch(`${API_BASE}/ai/analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          symbol: result.symbol,
+          strategy_id: result.strategy_id,
+          metrics: result.metrics,
+        }),
+      });
+      if (res.ok) {
+        setAiReport(await res.json());
+      }
+    } finally {
+      setAnalyzing(false);
     }
   };
 
@@ -796,6 +831,54 @@ export default function QuantWorkbench() {
                       sub={`${result.symbol} · ${result.venue}`}
                       positive={true}
                     />
+                  </div>
+
+                  {/* AI Quant Report Panel */}
+                  <div className="rounded-xl border border-violet-500/30 bg-[#111827]/90 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <Bot className="h-4 w-4 text-violet-400" />
+                        <h3 className="text-sm font-semibold text-violet-200">
+                          AI Quant Attribution &amp; Diagnostics
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRunAiAnalysis}
+                        disabled={analyzing}
+                        className="rounded-md bg-violet-500/20 px-3 py-1.5 text-xs font-medium text-violet-200 ring-1 ring-violet-500/40 transition hover:bg-violet-500/30 disabled:opacity-50"
+                      >
+                        {analyzing ? "Analyzing..." : aiReport ? "Refresh AI Report" : "Generate AI Report"}
+                      </button>
+                    </div>
+                    {aiReport && (
+                      <div className="mt-4 space-y-3 text-xs">
+                        <div className="flex items-center gap-3">
+                          <span className="rounded-md bg-violet-500/20 px-2.5 py-1 font-mono text-sm font-bold text-violet-300">
+                            Grade {aiReport.grade}
+                          </span>
+                          <span className="text-slate-300">{aiReport.summary}</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2">
+                          <div className="rounded-lg bg-slate-900/80 p-3">
+                            <div className="mb-1.5 font-semibold text-emerald-400">Strengths</div>
+                            <ul className="list-disc space-y-1 pl-4 text-slate-300">
+                              {(aiReport.strengths.length ? aiReport.strengths : ["No standout strengths detected."]).map((s, i) => (
+                                <li key={i}>{s}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="rounded-lg bg-slate-900/80 p-3">
+                            <div className="mb-1.5 font-semibold text-amber-400">Recommendations</div>
+                            <ul className="list-disc space-y-1 pl-4 text-slate-300">
+                              {aiReport.recommendations.map((r, i) => (
+                                <li key={i}>{r}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <EquityAndDrawdownCharts

@@ -138,3 +138,19 @@ class PortfolioBacktestResponse(BaseModel):
     metrics: PortfolioMetrics
     allocations: list[SymbolAllocationResult]
     equity_curve: list[PortfolioEquityPoint]
+
+
+class AiAnalyzeRequest(BaseModel):
+    symbol: str = Field(min_length=1, max_length=64)
+    strategy_id: str = Field(min_length=1, max_length=64)
+    metrics: dict[str, Any]
+
+
+class AiAnalyzeResponse(BaseModel):
+    provider: str
+    grade: str
+    alpha_pct: float
+    summary: str
+    strengths: list[str]
+    risks: list[str]
+    recommendations: list[str]

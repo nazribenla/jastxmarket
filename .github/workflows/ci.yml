@@ -9,7 +9,7 @@ on:
 jobs:
   backend-test:
     name: Backend (NautilusTrader + Pytest)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     defaults:
       run:
         working-directory: backend

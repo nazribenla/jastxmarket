@@ -121,15 +121,16 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser, pick a 
 | `POST` | `/api/v1/backtest/run` | Execute an event-driven NautilusTrader backtest |
 | `POST` | `/api/v1/backtest/optimize` | Run a parameter grid search and rank top sets |
 | `POST` | `/api/v1/portfolio/backtest` | Run a multi-symbol portfolio backtest with per-asset attribution |
+| `POST` | `/api/v1/ai/analyze` | AI Quant Attribution & strategy diagnostics report |
 
 ---
 
 ## Roadmap
 
 - [x] **Phase 1 (MVP)**: NautilusTrader engine wrapper, Yahoo Finance Parquet cache, EMA & RSI strategies, FastAPI + Next.js interactive backtesting workbench.
-- [ ] **Phase 2 (Data & Multi-Asset)**: Polygon.io / Databento / Interactive Brokers historical & real-time feeds, intraday minute bars, multi-symbol portfolio backtesting.
-- [ ] **Phase 3 (Paper & Live Execution)**: Live trading runner with Interactive Brokers (IBKR) adapter, real-time WebSocket order book & position monitoring, risk guardrails.
-- [ ] **Phase 4 (AI Quant Copilot)**: LLM-assisted strategy generation, walk-forward optimization, and automated backtest attribution reports.
+- [x] **Phase 2 (Market Data & Portfolio)**: TradingView real-time charts, Finnhub multi-key quote adapter with Yahoo fallback, MACD strategy, grid parameter optimizer, multi-asset portfolio backtesting, and Docker Compose.
+- [x] **Phase 3 (Paper/Live Execution & AI Diagnostics)**: Interactive Brokers (IBKR) `TradingNode` runner with safety risk guardrails (`python -m jastx.live.ibkr_runner --dry-run`) and AI Quant Attribution diagnostics.
+- [ ] **Phase 4 (Enterprise & Community)**: Polygon.io / Databento tick & minute feeds, walk-forward validation, and live WebSocket order blotter.
 
 ---
 
