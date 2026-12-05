@@ -41,13 +41,33 @@ Speed means nothing without absolute trust:
 ## Architecture
 
 ```mermaid
-flowchart LR
-    UI["JASTX Market Terminal<br/>(AI Desk · Pine Lab · Portfolio · Vault)"] -->|REST API| API["FastAPI Orchestrator<br/>(/api/v1/*)"]
-    API --> Agents["4-Agent AI Committee<br/>(Macro · Tech · Risk · Architect)"]
-    API --> Pine["Pine Script Transpiler<br/>(Pine v4/v5/v6 -> Nautilus)"]
-    API --> Engine["NautilusTrader Rust Core<br/>(Event-Driven OMS & Backtester)"]
-    Arctic["Man Group ArcticDB<br/>(Versioned Market Data Store)"] --> Engine
-    Vault["Capital Vault & Circuit Breakers<br/>(VaR · Cash Floor · IBKR Gate)"] --> Engine
+flowchart TB
+    subgraph L1["1. Perception & TradingView Native Fusion"]
+        TV["TradingView Real-Time Charts<br/>& Full-Spectrum Indicators"]
+        Pine["Pine Lab Transpiler<br/>(Pine v4/v5/v6 -> Nautilus Python)"]
+        Feed["Multi-Key Finnhub + Yahoo Feed<br/>& US Equity Signal Radar"]
+    end
+
+    subgraph L2["2. High-Throughput AI & Data Engine"]
+        Arctic["Man Group ArcticDB<br/>(Versioned Time-Series Store)"]
+        Agents["4-Agent AI Investment Committee<br/>(Macro VIX · Tech RSI-2 · GS Risk · Architect)"]
+        Rust["NautilusTrader Rust Core<br/>(Strict Event-Driven · Zero Look-Ahead)"]
+    end
+
+    subgraph L3["3. Institutional Security & Capital Vault"]
+        Risk["GS-Style Risk Matrix<br/>(VaR 95% · CVaR · Sortino · Calmar · Kelly)"]
+        Vault["Isolated Capital Vault<br/>(Daily Loss Breaker · Dynamic Cash Floor)"]
+        Exec["Execution Gate<br/>(IBKR Paper/Live TradingNode)"]
+    end
+
+    TV --> Agents
+    Pine --> Rust
+    Feed --> Arctic
+    Arctic --> Rust
+    Agents --> Rust
+    Rust --> Risk
+    Risk --> Vault
+    Vault --> Exec
 ```
 
 ---

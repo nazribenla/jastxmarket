@@ -558,6 +558,12 @@ export default function QuantWorkbench() {
               </div>
             )}
             <a
+              href="/manifesto"
+              className="hidden rounded-md border border-violet-500/40 bg-violet-500/10 px-2.5 py-1 font-medium text-violet-300 transition hover:bg-violet-500/20 md:inline-block"
+            >
+              Manifesto
+            </a>
+            <a
               href="https://www.jastxmarket.com/"
               target="_blank"
               rel="noreferrer"
