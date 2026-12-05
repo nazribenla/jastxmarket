@@ -85,17 +85,31 @@ export default function ManifestoPage() {
           </a>
         </div>
 
-        {/* Showcase Video */}
-        <div className="mx-auto mt-12 max-w-md overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#04070d] p-2 shadow-2xl shadow-emerald-500/10">
-          <video
-            src="/media/demo.mp4"
-            controls
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full rounded-xl"
-          />
+        {/* 3-Column Showcase Videos */}
+        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-5 md:grid-cols-3">
+          {[
+            { src: "/media/demo.mp4", label: "Showcase 01 · AI Quant Execution" },
+            { src: "/media/demo2.mp4", label: "Showcase 02 · Real-Time Signals" },
+            { src: "/media/demo3.mp4", label: "Showcase 03 · Autonomous Workflow" },
+          ].map((vid) => (
+            <div
+              key={vid.src}
+              className="overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#04070d] p-2 shadow-2xl shadow-emerald-500/10"
+            >
+              <video
+                src={vid.src}
+                controls
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full rounded-xl"
+              />
+              <div className="px-2 pb-1 pt-2 font-mono text-[11px] font-semibold text-emerald-300">
+                {vid.label}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

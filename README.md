@@ -59,9 +59,19 @@
 
 ## 📸 Live Terminal Screenshots & Video Showcase
 
-### Product Showcase Video
+### Product Showcase Videos
+
+**01 · AI Quantitative Execution & Terminal Overview**
 
 https://github.com/user-attachments/assets/13576756-7146-43c3-a3ff-fc758bc70631
+
+**02 · Real-Time Market Signals & Strategy Analytics**
+
+https://github.com/user-attachments/assets/e0506d38-c92f-48f8-a0eb-a0e553bfc3e9
+
+**03 · Autonomous AI Trading Workflow**
+
+https://github.com/user-attachments/assets/ff328b13-659e-42fd-9e35-60d514cb4d2a
 
 ### AI Quant Desk — 4-Agent Investment Committee, TradingView Live Feed & Capital Vault
 <img src="docs/screenshots/ai-desk.png" alt="JASTX Market AI Quant Desk" width="100%" />
