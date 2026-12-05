@@ -100,6 +100,56 @@ const CORE_ENGINES = [
   },
 ];
 
+const ECOSYSTEM_PARTNERS = [
+  { name: "Interactive Brokers", tag: "US EQUITIES & OPTIONS", badge: "IBKR" },
+  { name: "NautilusTrader", tag: "RUST OMS ENGINE", badge: "RUST" },
+  { name: "Man Group ArcticDB", tag: "VERSIONED DATA STORE", badge: "DATA" },
+  { name: "TradingView", tag: "PINE SCRIPT V4/V5/V6", badge: "TV" },
+  { name: "Binance Futures", tag: "USDT-M PERPETUALS", badge: "CEX" },
+  { name: "Bybit & OKX", tag: "MULTI-VENUE DERIVATIVES", badge: "PERP" },
+  { name: "Finnhub & Yahoo", tag: "LIVE EQUITY TELEMETRY", badge: "FEED" },
+  { name: "Ethereum & Arbitrum", tag: "ON-CHAIN CUSTODY & AUTH", badge: "EVM" },
+];
+
+const AI_MODELS = [
+  {
+    vendor: "OpenAI",
+    model: "GPT-4o / o3-mini",
+    role: "4-Agent Investment Committee & Risk Synthesis",
+    dot: "#10b981",
+  },
+  {
+    vendor: "Google DeepMind",
+    model: "Gemini 2.5 Pro",
+    role: "Long-Context Regime Detection & Multi-Asset Research",
+    dot: "#06b6d4",
+  },
+  {
+    vendor: "Anthropic",
+    model: "Claude 3.7 Sonnet",
+    role: "Pine Script → NautilusTrader Rust Transpilation",
+    dot: "#c6a46c",
+  },
+  {
+    vendor: "DeepSeek",
+    model: "DeepSeek R1 / V3",
+    role: "Quantitative Math, Factor Attribution & Stress Testing",
+    dot: "#818cf8",
+  },
+  {
+    vendor: "xAI",
+    model: "Grok 3",
+    role: "Real-Time Macro Sentiment & News Event Telemetry",
+    dot: "#f59e0b",
+  },
+  {
+    vendor: "Meta / Self-Hosted",
+    model: "Llama 3.3 · vLLM",
+    role: "Private Air-Gapped Institutional On-Premise Inference",
+    dot: "#94a3b8",
+  },
+];
+
 /** Cursor-tracking subtle champagne spotlight surface */
 function SpotlightCell({
   children,
@@ -839,6 +889,82 @@ export default function InteractiveHome() {
               </div>
             </SpotlightCell>
           </div>
+        </div>
+      </section>
+
+      {/* SECTION 05: ECOSYSTEM PARTNERS & FRONTIER AI MODEL SUPPORT */}
+      <section className="border-b border-white/[0.08] bg-[#060608]">
+        <div className="mx-auto max-w-[1380px] px-4 py-14 sm:px-6 lg:px-10 lg:py-24">
+          <Reveal>
+            <div className="mb-10 max-w-2xl lg:mb-12">
+              <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6a46c]">
+                {t("home.eco.kicker")}
+              </div>
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                {t("home.eco.title")}
+              </h2>
+            </div>
+
+            {/* Institutional Execution, Data & Custody Ecosystem */}
+            <div className="mb-10">
+              <div className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6b7280]">
+                {t("home.eco.infraLabel")}
+              </div>
+              <div className="grid grid-cols-2 border-l border-t border-white/[0.08] sm:grid-cols-2 md:grid-cols-4">
+                {ECOSYSTEM_PARTNERS.map((p) => (
+                  <SpotlightCell
+                    key={p.name}
+                    className="border-b border-r border-white/[0.08] bg-[#08090d] p-4 sm:p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#c6a46c]">
+                        {p.badge}
+                      </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
+                    </div>
+                    <div className="mt-3 font-display text-sm font-semibold text-white sm:text-base">
+                      {p.name}
+                    </div>
+                    <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b7280]">
+                      {p.tag}
+                    </div>
+                  </SpotlightCell>
+                ))}
+              </div>
+            </div>
+
+            {/* Supported Frontier AI Reasoning Models */}
+            <div>
+              <div className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6b7280]">
+                {t("home.eco.modelsLabel")}
+              </div>
+              <div className="grid grid-cols-1 border-l border-t border-white/[0.08] sm:grid-cols-2 lg:grid-cols-3">
+                {AI_MODELS.map((m) => (
+                  <SpotlightCell
+                    key={m.model}
+                    className="border-b border-r border-white/[0.08] bg-[#08090d] p-5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#8a8f98]">
+                        {m.vendor}
+                      </span>
+                      <span className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-400">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: m.dot }}
+                        />
+                        COMPATIBLE
+                      </span>
+                    </div>
+                    <div className="mt-2.5 font-display text-lg font-semibold text-white">
+                      {m.model}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#8a8f98]">{m.role}</p>
+                  </SpotlightCell>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
