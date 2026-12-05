@@ -33,6 +33,7 @@ import {
   PositionRecord,
   omsApi,
 } from "@/lib/omsApi";
+import { useI18n } from "@/i18n/I18nProvider";
 
 declare global {
   interface Window {
@@ -65,6 +66,7 @@ const CRYPTO_VENUES: ExecutionVenue[] = [
 type BottomTab = "positions" | "orders" | "ledger" | "bridges";
 
 export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSymbol?: string }) {
+  const { t } = useI18n();
   const [userId, setUserId] = useState("trader_demo");
   const [accounts, setAccounts] = useState<OmsAccount[]>([]);
   const [activeAccountId, setActiveAccountId] = useState<string>("");
@@ -513,7 +515,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-emerald-400" />
             <h2 className="font-display text-sm font-bold tracking-wide text-white">
-              UNIFIED OMS &amp; DUAL-FUNDING CONSOLE
+              {t("oms.title")}
             </h2>
           </div>
           <span
@@ -523,15 +525,15 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                 : "bg-emerald-500/15 text-emerald-300 ring-emerald-500/40"
             }`}
           >
-            {paperMode ? "NAUTILUS PAPER / SANDBOX" : "LIVE PRODUCTION"}
+            {paperMode ? t("oms.paperBadge") : t("oms.liveBadge")}
           </span>
           <span className="font-mono text-[11px] text-slate-400">
-            US Equities (IBKR) + CEX Crypto Perps (Binance / Bybit / OKX)
+            {t("oms.subtitle")}
           </span>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <label className="text-slate-400">Trader ID</label>
+          <label className="text-slate-400">{t("oms.traderId")}</label>
           <input
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
@@ -544,7 +546,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
             className="flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Sync
+            {t("oms.sync")}
           </button>
         </div>
       </div>
@@ -583,7 +585,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
             <div className="mb-3 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold text-white">
                 <Wallet className="h-4 w-4 text-cyan-400" />
-                Dual Funding Mode
+                {t("oms.dualFunding")}
               </span>
               <div className="flex rounded-md border border-slate-800 bg-slate-950 p-0.5 text-[11px]">
                 <button
@@ -595,7 +597,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  Platform Custody
+                  {t("oms.platformCustody")}
                 </button>
                 <button
                   type="button"
@@ -606,7 +608,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  Wallet Auth
+                  {t("oms.walletAuth")}
                 </button>
               </div>
             </div>
@@ -615,25 +617,25 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-2.5">
-                    <div className="text-[10px] uppercase text-slate-400">Available Margin</div>
+                    <div className="text-[10px] uppercase text-slate-400">{t("oms.availableMargin")}</div>
                     <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-emerald-400">
                       ${(activeAccount?.available_balance ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                   <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-2.5">
-                    <div className="text-[10px] uppercase text-slate-400">Frozen Margin</div>
+                    <div className="text-[10px] uppercase text-slate-400">{t("oms.frozenMargin")}</div>
                     <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-amber-300">
                       ${(activeAccount?.frozen_margin ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                   <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-2.5">
-                    <div className="text-[10px] uppercase text-slate-400">AI Used Margin</div>
+                    <div className="text-[10px] uppercase text-slate-400">{t("oms.aiUsedMargin")}</div>
                     <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-cyan-300">
                       ${(activeAccount?.ai_used_margin ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                   <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-2.5">
-                    <div className="text-[10px] uppercase text-slate-400">Daily Realized PnL</div>
+                    <div className="text-[10px] uppercase text-slate-400">{t("oms.dailyPnl")}</div>
                     <div
                       className={`mt-0.5 font-mono text-sm font-semibold tabular-nums ${
                         dailyPnl >= 0 ? "text-emerald-400" : "text-rose-400"
@@ -648,7 +650,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                 <div className="space-y-2 rounded-lg border border-slate-800/80 bg-slate-950/60 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                     <ArrowDownCircle className="h-3.5 w-3.5" />
-                    Deposit to Platform Custody Ledger
+                    {t("oms.depositTitle")}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <input
@@ -684,7 +686,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                     disabled={loading}
                     className="w-full rounded-md bg-emerald-500/20 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/40 transition hover:bg-emerald-500/30"
                   >
-                    Submit &amp; Confirm Deposit
+                    {t("oms.depositBtn")}
                   </button>
                 </div>
 
@@ -692,7 +694,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                 <div className="space-y-2 rounded-lg border border-slate-800/80 bg-slate-950/60 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
                     <ArrowUpCircle className="h-3.5 w-3.5" />
-                    Withdraw Available Balance
+                    {t("oms.withdrawTitle")}
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -715,7 +717,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                     disabled={loading}
                     className="w-full rounded-md border border-slate-700 bg-slate-900 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300"
                   >
-                    Request Withdrawal
+                    {t("oms.withdrawBtn")}
                   </button>
                 </div>
               </div>
@@ -724,7 +726,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               <div className="space-y-3">
                 <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Delegation Status</span>
+                    <span className="text-slate-400">{t("oms.delegationStatus")}</span>
                     <span
                       className={`font-mono font-bold ${
                         activeAccount?.delegation_status === "ACTIVE"
@@ -732,7 +734,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                           : "text-amber-300"
                       }`}
                     >
-                      {activeAccount?.delegation_status || "UNBOUND"}
+                      {activeAccount?.delegation_status || t("oms.unbound")}
                     </span>
                   </div>
                   {activeAccount?.wallet_address && (
@@ -741,19 +743,19 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                     </div>
                   )}
                   <div className="mt-1 text-[11px] text-slate-400">
-                    Cap: ${(activeAccount?.delegation_max_notional ?? 0).toLocaleString()} USD · Non-custodial (no principal withdrawal permission)
+                    ${(activeAccount?.delegation_max_notional ?? 0).toLocaleString()} USD · {t("oms.delegationHint")}
                   </div>
                 </div>
 
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] text-slate-400">EVM Wallet Address</label>
+                    <label className="text-[11px] text-slate-400">{t("oms.walletAddress")}</label>
                     <button
                       type="button"
                       onClick={handleConnectBrowserWallet}
                       className="text-[11px] font-semibold text-cyan-400 hover:underline"
                     >
-                      Connect MetaMask / EIP-1193
+                      {t("oms.connectWallet")}
                     </button>
                   </div>
                   <input
@@ -763,7 +765,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400">Chain ID</label>
+                      <label className="text-[10px] text-slate-400">{t("oms.chainId")}</label>
                       <select
                         value={walletChainId}
                         onChange={(e) => setWalletChainId(Number(e.target.value))}
@@ -775,7 +777,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400">Max Order Notional ($)</label>
+                      <label className="text-[10px] text-slate-400">{t("oms.maxNotional")}</label>
                       <input
                         type="number"
                         value={walletMaxNotional}
@@ -792,7 +794,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-md bg-cyan-500/20 py-1.5 text-xs font-semibold text-cyan-200 ring-1 ring-cyan-500/40 hover:bg-cyan-500/30"
                     >
                       <KeyRound className="h-3.5 w-3.5" />
-                      Sign &amp; Authorize
+                      {t("oms.signAuthorize")}
                     </button>
                     <button
                       type="button"
@@ -800,7 +802,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       disabled={loading}
                       className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
                     >
-                      Revoke
+                      {t("oms.revoke")}
                     </button>
                   </div>
                 </div>
@@ -813,22 +815,22 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
             <div className="mb-3 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold text-white">
                 <Bot className="h-4 w-4 text-emerald-400" />
-                AI Auto-Trading Guardrails
+                {t("oms.aiGuardrails")}
               </span>
               {aiPolicy?.kill_switch_triggered ? (
                 <span className="flex items-center gap-1 rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300 ring-1 ring-rose-500/40">
-                  <ShieldAlert className="h-3 w-3" /> KILL SWITCH ACTIVE
+                  <ShieldAlert className="h-3 w-3" /> {t("oms.killSwitchActive")}
                 </span>
               ) : (
                 <span className="flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                  <ShieldCheck className="h-3 w-3" /> {aiPolicy?.enabled ? "ARMED" : "STANDBY"}
+                  <ShieldCheck className="h-3 w-3" /> {aiPolicy?.enabled ? t("oms.armed") : t("oms.standby")}
                 </span>
               )}
             </div>
 
             <div className="space-y-2.5 text-xs">
               <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
-                <span className="font-medium text-slate-200">Enable AI Bot Auto-Execution</span>
+                <span className="font-medium text-slate-200">{t("oms.enableAi")}</span>
                 <input
                   type="checkbox"
                   checked={aiEnabled}
@@ -839,7 +841,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
 
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-400">Max Order ($)</label>
+                  <label className="text-[10px] text-slate-400">{t("oms.maxOrder")}</label>
                   <input
                     type="number"
                     value={aiMaxSingle}
@@ -848,7 +850,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-400">Max Exposure ($)</label>
+                  <label className="text-[10px] text-slate-400">{t("oms.maxExposure")}</label>
                   <input
                     type="number"
                     value={aiMaxTotal}
@@ -857,7 +859,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-400">Daily Loss ($)</label>
+                  <label className="text-[10px] text-slate-400">{t("oms.dailyLoss")}</label>
                   <input
                     type="number"
                     value={aiMaxDailyLoss}
@@ -868,7 +870,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               </div>
 
               <div>
-                <label className="text-[10px] text-slate-400">Allowed Symbols (comma-separated)</label>
+                <label className="text-[10px] text-slate-400">{t("oms.allowedSymbols")}</label>
                 <input
                   value={aiSymbols}
                   onChange={(e) => setAiSymbols(e.target.value)}
@@ -883,7 +885,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   disabled={loading}
                   className="flex-1 rounded-md bg-emerald-500/20 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
                 >
-                  {aiPolicy?.kill_switch_triggered ? "Reset Kill Switch & Save" : "Save AI Policy"}
+                  {aiPolicy?.kill_switch_triggered ? t("oms.resetAndSave") : t("oms.saveAiPolicy")}
                 </button>
                 <button
                   type="button"
@@ -892,7 +894,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   className="flex items-center gap-1 rounded-md bg-rose-600/80 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
                 >
                   <Power className="h-3.5 w-3.5" />
-                  Kill Switch
+                  {t("oms.killSwitch")}
                 </button>
               </div>
             </div>
@@ -914,7 +916,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       : "border border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
                   }`}
                 >
-                  US Equities · IBKR
+                  {t("oms.usEquities")}
                 </button>
                 <button
                   type="button"
@@ -925,7 +927,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       : "border border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
                   }`}
                 >
-                  Crypto Perpetuals · CEX
+                  {t("oms.cryptoPerps")}
                 </button>
               </div>
 
@@ -974,7 +976,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   </>
                 ) : (
                   <span className="font-mono text-[11px] text-slate-400">
-                    {quoteLoading ? "Fetching live market quote..." : "Quote unavailable (using manual ref price)"}
+                    {quoteLoading ? t("oms.fetchingQuote") : t("oms.quoteUnavailable")}
                   </span>
                 )}
               </div>
@@ -988,7 +990,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                   type="button"
                   onClick={() => refreshLiveQuotes(false)}
                   className="text-[11px] text-slate-400 hover:text-white"
-                  title="Refresh live quote"
+                  title={t("oms.sync")}
                 >
                   <RefreshCw className={`h-3 w-3 ${quoteLoading ? "animate-spin" : ""}`} />
                 </button>
@@ -997,7 +999,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <label className="text-[10px] uppercase text-slate-400">Symbol</label>
+                <label className="text-[10px] uppercase text-slate-400">{t("oms.symbol")}</label>
                 <input
                   value={symbol}
                   onChange={(e) => setSymbol(e.target.value.toUpperCase())}
@@ -1006,7 +1008,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-400">Execution Venue</label>
+                <label className="text-[10px] uppercase text-slate-400">{t("oms.venue")}</label>
                 <select
                   value={venue}
                   onChange={(e) => setVenue(e.target.value as ExecutionVenue)}
@@ -1026,7 +1028,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-400">Order Type</label>
+                <label className="text-[10px] uppercase text-slate-400">{t("oms.orderType")}</label>
                 <select
                   value={orderType}
                   onChange={(e) => setOrderType(e.target.value as OrderType)}
@@ -1039,7 +1041,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
 
               <div>
                 <label className="text-[10px] uppercase text-slate-400">
-                  Leverage ({leverage}x)
+                  {t("oms.leverage")} ({leverage}x)
                 </label>
                 <input
                   type="range"
@@ -1053,7 +1055,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-400">Quantity</label>
+                <label className="text-[10px] uppercase text-slate-400">{t("oms.quantity")}</label>
                 <input
                   type="number"
                   step="any"
@@ -1064,7 +1066,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-400">Ref Market Price ($)</label>
+                <label className="text-[10px] uppercase text-slate-400">{t("oms.refPrice")}</label>
                 <input
                   type="number"
                   step="any"
@@ -1076,7 +1078,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
 
               {orderType === "LIMIT" ? (
                 <div>
-                  <label className="text-[10px] uppercase text-slate-400">Limit Price ($)</label>
+                  <label className="text-[10px] uppercase text-slate-400">{t("oms.limitPrice")}</label>
                   <input
                     type="number"
                     step="any"
@@ -1088,7 +1090,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               ) : (
                 <div className="flex flex-col justify-end">
                   <div className="rounded border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-[11px] text-slate-400">
-                    Notional:{" "}
+                    {t("oms.notional")}:{" "}
                     <span className="font-mono font-semibold text-white">
                       ${estimatedNotional.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                     </span>
@@ -1098,7 +1100,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
 
               <div className="flex flex-col justify-end">
                 <div className="rounded border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-[11px] text-slate-400">
-                  Req Margin:{" "}
+                  {t("oms.reqMargin")}:{" "}
                   <span className="font-mono font-semibold text-amber-300">
                     ${estimatedMargin.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </span>
@@ -1116,7 +1118,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       side === "BUY" ? "bg-emerald-500 text-slate-950" : "text-slate-400"
                     }`}
                   >
-                    BUY / LONG
+                    {t("oms.buyLong")}
                   </button>
                   <button
                     type="button"
@@ -1125,7 +1127,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       side === "SELL" ? "bg-rose-500 text-white" : "text-slate-400"
                     }`}
                   >
-                    SELL / SHORT
+                    {t("oms.sellShort")}
                   </button>
                 </div>
 
@@ -1136,7 +1138,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                     onChange={(e) => setIsAiOrder(e.target.checked)}
                     className="h-3.5 w-3.5 accent-cyan-400"
                   />
-                  Route as AI Bot Order
+                  {t("oms.routeAi")}
                 </label>
               </div>
 
@@ -1150,7 +1152,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                     : "bg-gradient-to-r from-rose-500 to-amber-500 text-white hover:brightness-110"
                 }`}
               >
-                {side === "BUY" ? "Submit Buy Order" : "Submit Sell Order"} ({venue})
+                {side === "BUY" ? t("oms.submitBuy") : t("oms.submitSell")} ({venue})
               </button>
             </div>
           </div>
@@ -1160,10 +1162,10 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
             <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2 text-xs">
               {(
                 [
-                  ["positions", `Open Positions (${positions.length})`, Layers],
-                  ["orders", `Orders (${orders.length})`, History],
-                  ["ledger", `Ledger Audit (${ledger.length})`, Wallet],
-                  ["bridges", `Nautilus Bridges (${bridges.length})`, Cpu],
+                  ["positions", `${t("oms.tabPositions")} (${positions.length})`, Layers],
+                  ["orders", `${t("oms.tabOrders")} (${orders.length})`, History],
+                  ["ledger", `${t("oms.tabLedger")} (${ledger.length})`, Wallet],
+                  ["bridges", `${t("oms.tabBridges")} (${bridges.length})`, Cpu],
                 ] as const
               ).map(([key, label, Icon]) => (
                 <button
@@ -1186,21 +1188,21 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               <div className="overflow-x-auto">
                 {positions.length === 0 ? (
                   <div className="py-6 text-center text-xs text-slate-500">
-                    No open positions yet. Deposit funds (or authorize wallet) and place an order above.
+                    {t("oms.noPositions")}
                   </div>
                 ) : (
                   <table className="w-full text-left font-mono text-xs">
                     <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                       <tr>
-                        <th className="py-2">Symbol</th>
-                        <th>Venue</th>
-                        <th>Side</th>
-                        <th>Qty</th>
-                        <th>Avg Entry</th>
-                        <th>Mark Price</th>
-                        <th>Unrealized PnL</th>
-                        <th>Margin</th>
-                        <th className="text-right">Action</th>
+                        <th className="py-2">{t("oms.symbol")}</th>
+                        <th>{t("oms.venue")}</th>
+                        <th>{t("oms.colSide")}</th>
+                        <th>{t("oms.colQty")}</th>
+                        <th>{t("oms.colAvgEntry")}</th>
+                        <th>{t("oms.colMarkPrice")}</th>
+                        <th>{t("oms.colUnrealizedPnl")}</th>
+                        <th>{t("oms.colMargin")}</th>
+                        <th className="text-right">{t("oms.colAction")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 tabular-nums">
@@ -1242,7 +1244,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                                 onClick={() => handleClosePosition(pos)}
                                 className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
                               >
-                                Close Market
+                                {t("oms.closeMarket")}
                               </button>
                             </td>
                           </tr>
@@ -1257,18 +1259,18 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
             {bottomTab === "orders" && (
               <div className="overflow-x-auto">
                 {orders.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-slate-500">No orders submitted yet.</div>
+                  <div className="py-6 text-center text-xs text-slate-500">{t("oms.noOrders")}</div>
                 ) : (
                   <table className="w-full text-left font-mono text-xs">
                     <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                       <tr>
-                        <th className="py-2">Order ID</th>
-                        <th>Symbol / Venue</th>
-                        <th>Side</th>
-                        <th>Qty</th>
-                        <th>Notional</th>
-                        <th>Status</th>
-                        <th className="text-right">Action</th>
+                        <th className="py-2">{t("oms.colOrderId")}</th>
+                        <th>{t("oms.colSymbolVenue")}</th>
+                        <th>{t("oms.colSide")}</th>
+                        <th>{t("oms.colQty")}</th>
+                        <th>{t("oms.notional")}</th>
+                        <th>{t("oms.colStatus")}</th>
+                        <th className="text-right">{t("oms.colAction")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 tabular-nums">
@@ -1298,7 +1300,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                                 onClick={() => handleCancelOrder(ord.order_id)}
                                 className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-300 hover:bg-amber-500/20"
                               >
-                                <XCircle className="h-3 w-3" /> Cancel
+                                <XCircle className="h-3 w-3" /> {t("oms.cancel")}
                               </button>
                             )}
                           </td>
@@ -1313,16 +1315,16 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
             {bottomTab === "ledger" && (
               <div className="overflow-x-auto">
                 {ledger.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-slate-500">No ledger entries recorded.</div>
+                  <div className="py-6 text-center text-xs text-slate-500">{t("oms.noLedger")}</div>
                 ) : (
                   <table className="w-full text-left font-mono text-xs">
                     <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                       <tr>
-                        <th className="py-2">Type</th>
-                        <th>Amount</th>
-                        <th>Balance After</th>
-                        <th>Frozen After</th>
-                        <th>Note</th>
+                        <th className="py-2">{t("oms.colType")}</th>
+                        <th>{t("oms.colAmount")}</th>
+                        <th>{t("oms.colBalanceAfter")}</th>
+                        <th>{t("oms.colFrozenAfter")}</th>
+                        <th>{t("oms.colNote")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 tabular-nums">
@@ -1357,7 +1359,7 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                       </span>
                     </div>
                     <div className="mt-1.5 text-[11px] text-slate-400">
-                      Live Creds: {b.credentials_configured ? "Configured" : "Not Set (Paper Active)"}
+                      {t("oms.liveCreds")}: {b.credentials_configured ? t("oms.configured") : t("oms.notSet")}
                     </div>
                     <pre className="mt-2 overflow-x-auto rounded bg-black/60 p-2 font-mono text-[10px] text-emerald-300">
                       {b.runner_command}

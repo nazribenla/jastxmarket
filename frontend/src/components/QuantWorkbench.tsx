@@ -34,9 +34,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import LanguageSwitcher from "./LanguageSwitcher";
 import OmsTradeConsole from "./OmsTradeConsole";
 import PineLabPanel from "./PineLabPanel";
 import TradingViewChart from "./TradingViewChart";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000/api/v1";
 
@@ -204,6 +206,7 @@ const PROMPT_PRESETS = [
 const ALL_SYMBOLS = ["AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "META", "GOOGL", "SPY", "QQQ"];
 
 export default function QuantWorkbench() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<TabMode>("ai_desk");
   const [health, setHealth] = useState<{ engine: string; storage: string }>({
     engine: "NautilusTrader",
@@ -501,7 +504,7 @@ export default function QuantWorkbench() {
               }`}
             >
               <Bot className="h-3.5 w-3.5" />
-              AI Quant Desk
+              {t("nav.aiDesk")}
             </button>
             <button
               type="button"
@@ -513,7 +516,7 @@ export default function QuantWorkbench() {
               }`}
             >
               <Wallet className="h-3.5 w-3.5" />
-              Live OMS &amp; Funding
+              {t("nav.liveOms")}
             </button>
             <button
               type="button"
@@ -525,7 +528,7 @@ export default function QuantWorkbench() {
               }`}
             >
               <Code2 className="h-3.5 w-3.5" />
-              Pine Lab (TV→Rust)
+              {t("nav.pineLab")}
             </button>
             <button
               type="button"
@@ -537,7 +540,7 @@ export default function QuantWorkbench() {
               }`}
             >
               <CandlestickChart className="h-3.5 w-3.5" />
-              Backtest &amp; Heatmap
+              {t("nav.backtest")}
             </button>
             <button
               type="button"
@@ -549,12 +552,13 @@ export default function QuantWorkbench() {
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              Multi-Asset Portfolio
+              {t("nav.portfolio")}
             </button>
           </nav>
 
           {/* Macro VIX Regime Pill + Links */}
           <div className="flex items-center gap-3 text-xs">
+            <LanguageSwitcher />
             {regime && (
               <div
                 className={`flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-semibold ring-1 ${
