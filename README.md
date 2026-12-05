@@ -9,7 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![NautilusTrader](https://img.shields.io/badge/Core-NautilusTrader%20Rust-0ea5e9.svg)](https://github.com/nautechsystems/nautilus_trader)
 [![ArcticDB](https://img.shields.io/badge/Storage-Man%20Group%20ArcticDB-8b5cf6.svg)](https://github.com/man-group/ArcticDB)
-[![Website](https://img.shields.io/badge/Website-jastxmarket.com-10b981.svg)](https://www.jastxmarket.com/)
+[![System Site](https://img.shields.io/badge/System-jastx.com-00f5a0.svg)](https://jastx.com)
+[![Market Portal](https://img.shields.io/badge/Portal-jastxmarket.com-2563eb.svg)](https://www.jastxmarket.com/)
 
 </div>
 
@@ -18,7 +19,7 @@
 # JASTX Market
 
 **Institutional AI quant & TradingView automation, minus the paywall.**  
-**JASTX Market** is an open-source, full-stack AI quantitative trading platform built by the **NOKI Automated Quantitative Research Group**—unifying **TradingView Pine Script transpilation**, **NautilusTrader Rust execution**, **Man Group ArcticDB versioned storage**, a **4-Agent AI Investment Committee**, and an isolated **Capital Vault**. Use the web portal at [jastxmarket.com](https://www.jastxmarket.com/), or self-host your own copy with every feature unlocked.
+**JASTX Market** is an open-source, full-stack AI quantitative trading platform built by the **NOKI Automated Quantitative Research Group**—unifying **TradingView Pine Script transpilation**, **NautilusTrader Rust execution**, **Man Group ArcticDB versioned storage**, a **4-Agent AI Investment Committee**, and an isolated **Capital Vault**. Use the system site at [jastx.com](https://jastx.com) and market portal at [jastxmarket.com](https://www.jastxmarket.com/), or self-host your own copy with every feature unlocked.
 
 > [!NOTE]
 > JASTX Market is an open-source quantitative engineering platform and not a registered brokerage. Market data freshness depends on your configured data provider (Finnhub / Yahoo Finance / IBKR). Nothing in this repository constitutes financial or investment advice.
@@ -156,7 +157,7 @@ npm install
 npm run dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** (Quant Terminal), **[http://localhost:3000/manifesto](http://localhost:3000/manifesto)** (NOKI Manifesto), and **[http://localhost:8000/docs](http://localhost:8000/docs)** (Swagger API). See [API_DOCS.md](API_DOCS.md) for full endpoint documentation.
+Open **[http://localhost:3000](http://localhost:3000)** (`JASTX.COM` System Homepage), **[http://localhost:3000/terminal](http://localhost:3000/terminal)** (AI Quant Terminal), **[http://localhost:3000/manifesto](http://localhost:3000/manifesto)** (NOKI Manifesto), and **[http://localhost:8000/docs](http://localhost:8000/docs)** (Swagger API). See [API_DOCS.md](API_DOCS.md) for full endpoint documentation.
 
 ---
 

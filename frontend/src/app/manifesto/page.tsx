@@ -28,7 +28,7 @@ export default function ManifestoPage() {
 
           <div className="flex items-center gap-3 text-xs">
             <Link
-              href="/"
+              href="/terminal"
               className="rounded-md bg-emerald-500 px-3.5 py-1.5 font-semibold text-slate-950 transition hover:bg-emerald-400"
             >
               Launch Quant Terminal
@@ -70,7 +70,7 @@ export default function ManifestoPage() {
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
           <Link
-            href="/"
+            href="/terminal"
             className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110"
           >
             Launch Quant Terminal <ArrowRight className="h-4 w-4" />

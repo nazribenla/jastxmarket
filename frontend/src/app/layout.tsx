@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+
 export const metadata: Metadata = {
-  title: "JASTX Market — AI-Native Global Quantitative Trading Terminal",
+  title: "JASTX.COM — AI-Native Quantitative Trading System by NOKI Research Group",
   description:
-    "Built by the NOKI Automated Quantitative Research Group. Full-stack AI quantitative trading platform powered by NautilusTrader Rust, Man Group ArcticDB, 4-Agent AI Committee, and Capital Vault.",
+    "Born from the core DNA of TradingView. Open-source AI quantitative trading platform unifying Pine Script transpilation, NautilusTrader Rust, Man Group ArcticDB, 4-Agent AI Committee, and Capital Vault.",
 };
 
 export default function RootLayout({
@@ -13,8 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    <html
+      lang="en"
+      className={`dark ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#050507] font-sans text-slate-200 antialiased selection:bg-[#00f5a0]/25 selection:text-[#00f5a0]">
         {children}
       </body>
     </html>
