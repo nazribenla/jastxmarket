@@ -5,6 +5,7 @@ import {
   Activity,
   Bot,
   CandlestickChart,
+  Code2,
   Cpu,
   Database,
   ExternalLink,
@@ -32,12 +33,20 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import PineLabPanel from "./PineLabPanel";
 import TradingViewChart from "./TradingViewChart";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000/api/v1";
 
-type StrategyId = "ema_cross" | "rsi_reversion" | "macd_momentum" | "rsi2_connors";
-type TabMode = "ai_desk" | "backtest" | "portfolio";
+type StrategyId =
+  | "ema_cross"
+  | "rsi_reversion"
+  | "macd_momentum"
+  | "rsi2_connors"
+  | "supertrend"
+  | "donchian_turtle"
+  | "bollinger_breakout";
+type TabMode = "ai_desk" | "pine_lab" | "backtest" | "portfolio";
 
 interface ScreenerSignal {
   symbol: string;
@@ -177,10 +186,10 @@ interface PortfolioResult {
 }
 
 const PROMPT_PRESETS = [
-  { label: "Connors RSI-2 抄底回调", text: "用 Connors RSI-2 抄底回调策略测试高胜率买点" },
-  { label: "低回撤防御趋势", text: "设计一个低回撤防御型趋势风控策略" },
-  { label: "MACD 动量波段", text: "运行 MACD 动量波段策略捕捉中期主升浪" },
-  { label: "均线趋势跟踪", text: "Design an adaptive EMA trend crossover strategy" },
+  { label: "Connors RSI-2 Pullback", text: "Run Connors RSI-2 pullback strategy for high win-rate dip entries" },
+  { label: "ATR SuperTrend", text: "Run ATR SuperTrend trailing breakout strategy" },
+  { label: "Low-Drawdown Defensive", text: "Design a defensive low drawdown trend-following strategy" },
+  { label: "MACD Momentum Swing", text: "Run MACD momentum swing strategy for directional moves" },
 ];
 
 const ALL_SYMBOLS = ["AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "META", "GOOGL", "SPY", "QQQ"];
@@ -197,7 +206,7 @@ export default function QuantWorkbench() {
   // Core shared state
   const [symbol, setSymbol] = useState<string>("NVDA");
   const [nlPrompt, setNlPrompt] = useState<string>(
-    "用 Connors RSI-2 抄底回调策略测试高胜率买点"
+    "Run Connors RSI-2 pullback strategy for high win-rate dip entries"
   );
   const [strategyId, setStrategyId] = useState<StrategyId>("rsi2_connors");
   const [params, setParams] = useState<Record<string, number>>({
@@ -258,6 +267,12 @@ export default function QuantWorkbench() {
     setOptResult(null);
     if (nextId === "rsi2_connors") {
       setParams({ trend_ema_period: 100, rsi_period: 2, rsi_entry_level: 15, allocation_pct: 0.95 });
+    } else if (nextId === "supertrend") {
+      setParams({ atr_period: 10, multiplier: 3.0, allocation_pct: 0.95 });
+    } else if (nextId === "donchian_turtle") {
+      setParams({ entry_period: 20, exit_period: 10, allocation_pct: 0.95 });
+    } else if (nextId === "bollinger_breakout") {
+      setParams({ bb_period: 20, std_dev: 2.0, allocation_pct: 0.95 });
     } else if (nextId === "rsi_reversion") {
       setParams({ rsi_period: 14, oversold: 35, overbought: 65, allocation_pct: 0.95 });
     } else if (nextId === "macd_momentum") {
@@ -448,7 +463,7 @@ export default function QuantWorkbench() {
                   JASTX <span className="text-emerald-400">TERMINAL</span>
                 </h1>
                 <span className="rounded bg-violet-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-300 ring-1 ring-violet-500/40">
-                  v0.2 AI QUANT
+                  v0.3 AI QUANT
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
@@ -470,6 +485,18 @@ export default function QuantWorkbench() {
             >
               <Bot className="h-3.5 w-3.5" />
               AI Quant Desk
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("pine_lab")}
+              className={`flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-semibold transition ${
+                tab === "pine_lab"
+                  ? "bg-gradient-to-r from-violet-500/25 to-cyan-500/20 text-violet-200 ring-1 ring-violet-500/40"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              Pine Lab (TV→Rust)
             </button>
             <button
               type="button"
@@ -679,7 +706,7 @@ export default function QuantWorkbench() {
                     type="text"
                     value={nlPrompt}
                     onChange={(e) => setNlPrompt(e.target.value)}
-                    placeholder="Describe your strategy intent in English or Chinese..."
+                    placeholder="Describe your strategy intent in natural language..."
                     className="flex-1 rounded-lg border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white outline-none focus:border-emerald-400"
                   />
                   <button
@@ -933,6 +960,9 @@ export default function QuantWorkbench() {
           </div>
         )}
 
+        {/* TAB 2: PINE LAB (TRADINGVIEW -> NAUTILUSTRADER) */}
+        {tab === "pine_lab" && <PineLabPanel defaultSymbol={symbol} dataSource={dataSource} />}
+
         {/* TAB 2: BACKTEST & GRID OPTIMIZER */}
         {tab === "backtest" && (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -978,6 +1008,9 @@ export default function QuantWorkbench() {
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                 >
                   <option value="rsi2_connors">Connors RSI-2 + EMA Trend Filter</option>
+                  <option value="supertrend">ATR SuperTrend (TradingView #1)</option>
+                  <option value="donchian_turtle">Donchian Turtle Breakout</option>
+                  <option value="bollinger_breakout">Bollinger Volatility Breakout</option>
                   <option value="ema_cross">EMA Trend Crossover</option>
                   <option value="macd_momentum">MACD Momentum Crossover</option>
                   <option value="rsi_reversion">RSI(14) Mean Reversion</option>
@@ -1199,6 +1232,9 @@ export default function QuantWorkbench() {
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                 >
                   <option value="rsi2_connors">Connors RSI-2 + EMA Trend Filter</option>
+                  <option value="supertrend">ATR SuperTrend (TradingView #1)</option>
+                  <option value="donchian_turtle">Donchian Turtle Breakout</option>
+                  <option value="bollinger_breakout">Bollinger Volatility Breakout</option>
                   <option value="ema_cross">EMA Trend Crossover</option>
                   <option value="macd_momentum">MACD Momentum Crossover</option>
                   <option value="rsi_reversion">RSI(14) Mean Reversion</option>

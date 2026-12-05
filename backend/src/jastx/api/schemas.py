@@ -7,9 +7,20 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+StrategyLiteral = Literal[
+    "ema_cross",
+    "rsi_reversion",
+    "macd_momentum",
+    "rsi2_connors",
+    "supertrend",
+    "donchian_turtle",
+    "bollinger_breakout",
+]
+
+
 class BacktestRunRequest(BaseModel):
     symbol: str = Field(default="AAPL", min_length=1, max_length=12, description="US equity or ETF ticker")
-    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum", "rsi2_connors"] = Field(default="ema_cross")
+    strategy_id: StrategyLiteral = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
@@ -85,7 +96,7 @@ class BacktestRunResponse(BaseModel):
 
 class OptimizeRequest(BaseModel):
     symbol: str = Field(default="AAPL", min_length=1, max_length=12)
-    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum", "rsi2_connors"] = Field(default="ema_cross")
+    strategy_id: StrategyLiteral = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
@@ -115,7 +126,7 @@ class OptimizeResponse(BaseModel):
 
 class PortfolioBacktestRequest(BaseModel):
     symbols: list[str] = Field(default=["AAPL", "NVDA", "MSFT", "SPY"], min_length=2, max_length=10)
-    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum", "rsi2_connors"] = Field(default="ema_cross")
+    strategy_id: StrategyLiteral = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
@@ -178,3 +189,13 @@ class AiAnalyzeResponse(BaseModel):
     strengths: list[str]
     risks: list[str]
     recommendations: list[str]
+
+
+class PineTranspileRequest(BaseModel):
+    pine_code: str = Field(min_length=5, max_length=20000)
+    symbol: str = Field(default="NVDA", min_length=1, max_length=12)
+    start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
+    data_source: Literal["yahoo", "synthetic"] = Field(default="yahoo")
+    execute_backtest: bool = Field(default=True)

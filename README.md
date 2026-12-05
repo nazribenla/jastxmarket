@@ -6,8 +6,9 @@
 [![Storage: Man Group ArcticDB](https://img.shields.io/badge/Storage-Man%20Group%20ArcticDB-8b5cf6.svg)](https://github.com/man-group/ArcticDB)
 [![Website](https://img.shields.io/badge/Website-jastxmarket.com-10b981.svg)](https://www.jastxmarket.com/)
 
-**JASTX Market v0.2** is an open-source, Wall Street-grade **AI Risk-Aware Quantitative Stock Trading Terminal** combining:
-- **[NautilusTrader](https://github.com/nautechsystems/nautilus_trader)** (Rust-native deterministic event-driven trading engine)
+**JASTX Market v0.3** is an open-source, Wall Street-grade **AI Risk-Aware Quantitative Stock Trading Terminal** combining:
+- **[NautilusTrader](https://github.com/nautechsystems/nautilus_trader)** (Rust-native deterministic event-driven trading engine with 7 built-in strategies including SuperTrend, Connors RSI-2, Donchian Turtle & Bollinger Breakout)
+- **Pine Lab (TradingView → Rust Transpiler)**: Paste any TradingView Pine Script v4/v5/v6 strategy (`POST /api/v1/pine/transpile`) to auto-compile into NautilusTrader Python and backtest offline with zero paywalls
 - **[Man Group ArcticDB](https://github.com/man-group/ArcticDB)** (institutional versioned financial DataFrame database)
 - **4-Agent AI Investment Committee** (Macro VIX Regime Sentinel · Technical RSI-2 Scanner · GS-Style Risk Officer · Natural-Language AI Strategy Architect)
 - **Bloomberg-Style Dark Neon Quant Cockpit** (Live US Ticker Radar · TradingView Real-Time Charts · Monthly Returns Heatmap · VaR/CVaR/Kelly Risk Matrix)

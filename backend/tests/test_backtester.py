@@ -159,7 +159,7 @@ def test_rsi2_and_multi_agent_ai_desk_and_screener():
         "/api/v1/ai/desk",
         json={
             "symbol": "NVDA",
-            "prompt": "帮我用 Connors RSI-2 抄底回调策略测试 NVDA",
+            "prompt": "Run Connors RSI-2 pullback strategy on NVDA",
             "start_date": "2024-01-01",
             "end_date": "2024-12-31",
             "initial_capital": 100000,
@@ -176,3 +176,45 @@ def test_rsi2_and_multi_agent_ai_desk_and_screener():
     scr = client.get("/api/v1/ai/screener?data_source=synthetic")
     assert scr.status_code == 200
     assert scr.json()["scanned"] >= 5
+
+
+def test_pine_transpiler_and_new_tv_strategies():
+    pine_sample = '''
+    //@version=5
+    strategy("SuperTrend ATR US Equities", overlay=true)
+    atrPeriod = input.int(10, "ATR Length")
+    factor = input.float(3.0, "Factor")
+    [supertrend, direction] = ta.supertrend(factor, atrPeriod)
+    if ta.change(direction) < 0
+        strategy.entry("Long", strategy.long)
+    '''
+    res = client.post(
+        "/api/v1/pine/transpile",
+        json={
+            "pine_code": pine_sample,
+            "symbol": "NVDA",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "data_source": "synthetic",
+            "execute_backtest": True,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["mapped_strategy_id"] == "supertrend"
+    assert "SuperTrendStrategy" in body["nautilus_python_code"]
+    assert body["backtest"]["bars_processed"] > 200
+
+    for sid in ("donchian_turtle", "bollinger_breakout"):
+        bt = client.post(
+            "/api/v1/backtest/run",
+            json={
+                "symbol": "AAPL",
+                "strategy_id": sid,
+                "start_date": "2024-01-01",
+                "end_date": "2024-12-31",
+                "data_source": "synthetic",
+            },
+        )
+        assert bt.status_code == 200
+        assert bt.json()["bars_processed"] > 200

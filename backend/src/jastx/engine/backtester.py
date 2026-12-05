@@ -27,10 +27,13 @@ from jastx.data.yahoo import (
     generate_synthetic_ohlcv,
 )
 from jastx.engine.risk_engine import compute_institutional_risk
+from jastx.strategies.bollinger_breakout import BollingerBreakoutConfig, BollingerBreakoutStrategy
+from jastx.strategies.donchian_turtle import DonchianTurtleConfig, DonchianTurtleStrategy
 from jastx.strategies.ema_cross import EmaCrossConfig, EmaCrossStrategy
 from jastx.strategies.macd_momentum import MacdMomentumConfig, MacdMomentumStrategy
 from jastx.strategies.rsi2_connors import Rsi2ConnorsConfig, Rsi2ConnorsStrategy
 from jastx.strategies.rsi_reversion import RsiReversionConfig, RsiReversionStrategy
+from jastx.strategies.supertrend import SuperTrendConfig, SuperTrendStrategy
 
 STRATEGY_CATALOG = [
     {
@@ -73,6 +76,36 @@ STRATEGY_CATALOG = [
             {"name": "trend_ema_period", "label": "Trend EMA", "type": "integer", "default": 100, "min": 20, "max": 250},
             {"name": "rsi_period", "label": "RSI Period", "type": "integer", "default": 2, "min": 2, "max": 10},
             {"name": "rsi_entry_level", "label": "RSI Entry Level", "type": "number", "default": 15.0, "min": 2.0, "max": 35.0},
+            {"name": "allocation_pct", "label": "Capital Allocation", "type": "number", "default": 0.95, "min": 0.1, "max": 1.0},
+        ],
+    },
+    {
+        "id": "supertrend",
+        "name": "ATR SuperTrend (TradingView #1)",
+        "description": "ATR-based dynamic trailing trend strategy ported from TradingView community Pine Script.",
+        "params": [
+            {"name": "atr_period", "label": "ATR Period", "type": "integer", "default": 10, "min": 3, "max": 50},
+            {"name": "multiplier", "label": "ATR Multiplier", "type": "number", "default": 3.0, "min": 1.0, "max": 6.0},
+            {"name": "allocation_pct", "label": "Capital Allocation", "type": "number", "default": 0.95, "min": 0.1, "max": 1.0},
+        ],
+    },
+    {
+        "id": "donchian_turtle",
+        "name": "Donchian Turtle Breakout",
+        "description": "Classic N-day high channel breakout with M-day low trailing exit.",
+        "params": [
+            {"name": "entry_period", "label": "Entry High Period", "type": "integer", "default": 20, "min": 5, "max": 100},
+            {"name": "exit_period", "label": "Exit Low Period", "type": "integer", "default": 10, "min": 3, "max": 50},
+            {"name": "allocation_pct", "label": "Capital Allocation", "type": "number", "default": 0.95, "min": 0.1, "max": 1.0},
+        ],
+    },
+    {
+        "id": "bollinger_breakout",
+        "name": "Bollinger Volatility Breakout",
+        "description": "Enters momentum expansion above upper Bollinger Band and exits below midline.",
+        "params": [
+            {"name": "bb_period", "label": "BB Period", "type": "integer", "default": 20, "min": 5, "max": 60},
+            {"name": "std_dev", "label": "Std Dev", "type": "number", "default": 2.0, "min": 1.0, "max": 4.0},
             {"name": "allocation_pct", "label": "Capital Allocation", "type": "number", "default": 0.95, "min": 0.1, "max": 1.0},
         ],
     },
@@ -191,6 +224,36 @@ def run_backtest(req: BacktestRequestParams) -> dict[str, Any]:
                     trend_ema_period=int(params.get("trend_ema_period", 100)),
                     rsi_period=int(params.get("rsi_period", 2)),
                     rsi_entry_level=float(params.get("rsi_entry_level", 15.0)),
+                    allocation_pct=float(params.get("allocation_pct", 0.95)),
+                )
+            )
+        elif req.strategy_id == "supertrend":
+            strategy = SuperTrendStrategy(
+                SuperTrendConfig(
+                    instrument_id=instrument.id,
+                    bar_type=bar_type,
+                    atr_period=int(params.get("atr_period", 10)),
+                    multiplier=float(params.get("multiplier", 3.0)),
+                    allocation_pct=float(params.get("allocation_pct", 0.95)),
+                )
+            )
+        elif req.strategy_id == "donchian_turtle":
+            strategy = DonchianTurtleStrategy(
+                DonchianTurtleConfig(
+                    instrument_id=instrument.id,
+                    bar_type=bar_type,
+                    entry_period=int(params.get("entry_period", 20)),
+                    exit_period=int(params.get("exit_period", 10)),
+                    allocation_pct=float(params.get("allocation_pct", 0.95)),
+                )
+            )
+        elif req.strategy_id == "bollinger_breakout":
+            strategy = BollingerBreakoutStrategy(
+                BollingerBreakoutConfig(
+                    instrument_id=instrument.id,
+                    bar_type=bar_type,
+                    bb_period=int(params.get("bb_period", 20)),
+                    std_dev=float(params.get("std_dev", 2.0)),
                     allocation_pct=float(params.get("allocation_pct", 0.95)),
                 )
             )
@@ -365,6 +428,25 @@ def optimize_strategy_grid(
             {"trend_ema_period": ema, "rsi_period": 2, "rsi_entry_level": lvl, "allocation_pct": 0.95}
             for ema in (50, 100, 200)
             for lvl in (10.0, 15.0, 25.0)
+        ]
+    elif strategy_id == "supertrend":
+        candidates = [
+            {"atr_period": a, "multiplier": m, "allocation_pct": 0.95}
+            for a in (7, 10, 14)
+            for m in (2.0, 3.0, 4.0)
+        ]
+    elif strategy_id == "donchian_turtle":
+        candidates = [
+            {"entry_period": e, "exit_period": x, "allocation_pct": 0.95}
+            for e in (15, 20, 30)
+            for x in (5, 10, 15)
+            if x < e
+        ]
+    elif strategy_id == "bollinger_breakout":
+        candidates = [
+            {"bb_period": p, "std_dev": s, "allocation_pct": 0.95}
+            for p in (15, 20, 30)
+            for s in (1.5, 2.0, 2.5)
         ]
     else:
         raise ValueError(f"Unsupported strategy_id for optimization: '{strategy_id}'.")

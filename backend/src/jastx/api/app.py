@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from jastx import __version__
 from jastx.ai.analyst import analyze_backtest_result
+from jastx.ai.pine_transpiler import transpile_pine_to_nautilus
 from jastx.ai.quant_desk import run_multi_agent_desk, scan_market_signals
 from jastx.ai.regime import get_market_regime
 from jastx.api.schemas import (
@@ -19,6 +20,7 @@ from jastx.api.schemas import (
     BacktestRunResponse,
     OptimizeRequest,
     OptimizeResponse,
+    PineTranspileRequest,
     PortfolioBacktestRequest,
     PortfolioBacktestResponse,
 )
@@ -171,3 +173,21 @@ def execute_ai_desk(payload: AiDeskRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"AI Quant Desk failed: {exc}") from exc
+
+
+@app.post(f"{settings.api_prefix}/pine/transpile")
+def execute_pine_transpile(payload: PineTranspileRequest) -> dict:
+    try:
+        return transpile_pine_to_nautilus(
+            pine_code=payload.pine_code,
+            symbol=payload.symbol,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            initial_capital=payload.initial_capital,
+            data_source=payload.data_source,
+            execute_backtest=payload.execute_backtest,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Pine transpilation failed: {exc}") from exc

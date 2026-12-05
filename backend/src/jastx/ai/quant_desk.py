@@ -29,25 +29,43 @@ def _parse_nl_intent(prompt: str, regime_scalar: float) -> tuple[str, dict[str, 
     p = prompt.lower()
     alloc = round(min(0.95, max(0.40, 0.95 * regime_scalar)), 2)
 
-    if any(k in p for k in ("rsi-2", "rsi2", "connors", "抄底", "回调", "pullback", "dip")):
+    if any(k in p for k in ("supertrend", "atr", "trailing")):
+        return (
+            "supertrend",
+            {"atr_period": 10, "multiplier": 3.0, "allocation_pct": alloc},
+            "Selected ATR SuperTrend strategy with dynamic volatility trailing stops.",
+        )
+    if any(k in p for k in ("turtle", "donchian", "channel")):
+        return (
+            "donchian_turtle",
+            {"entry_period": 20, "exit_period": 10, "allocation_pct": alloc},
+            "Selected Donchian Turtle 20/10 channel breakout strategy.",
+        )
+    if any(k in p for k in ("bollinger", "squeeze", "volatility breakout")):
+        return (
+            "bollinger_breakout",
+            {"bb_period": 20, "std_dev": 2.0, "allocation_pct": alloc},
+            "Selected Bollinger Bands volatility expansion breakout strategy.",
+        )
+    if any(k in p for k in ("rsi-2", "rsi2", "connors", "pullback", "dip")):
         return (
             "rsi2_connors",
             {"trend_ema_period": 100, "rsi_period": 2, "rsi_entry_level": 15.0, "allocation_pct": alloc},
             "Selected Connors RSI-2 + EMA trend-filtered pullback strategy for high win-rate dip entries.",
         )
-    if any(k in p for k in ("macd", "动量", "momentum", "波段", "swing")):
+    if any(k in p for k in ("macd", "momentum", "swing")):
         return (
             "macd_momentum",
             {"fast_period": 12, "slow_period": 26, "signal_period": 9, "allocation_pct": alloc},
             "Selected MACD Momentum Crossover to capture medium-term directional swings.",
         )
-    if any(k in p for k in ("保守", "低回撤", "防御", "low drawdown", "defensive", "conservative", "风控")):
+    if any(k in p for k in ("low drawdown", "defensive", "conservative", "risk-controlled")):
         return (
             "ema_cross",
             {"fast_ema_period": 15, "slow_ema_period": 50, "allocation_pct": round(min(0.65, alloc), 2)},
             "Selected slower EMA(15/50) trend filter with reduced capital allocation to cap drawdown.",
         )
-    if any(k in p for k in ("均值回归", "reversion", "震荡", "rsi")):
+    if any(k in p for k in ("reversion", "mean-reversion", "rsi")):
         return (
             "rsi_reversion",
             {"rsi_period": 14, "oversold": 32.0, "overbought": 68.0, "allocation_pct": alloc},
