@@ -13,4 +13,4 @@ JASTX Market is engineered by the **NOKI Automated Quantitative Research Group**
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, please **do not** open a public GitHub issue. Contact the maintainers privately via GitHub Security Advisories or email `support@jastockglobal.com`. We aim to acknowledge reports within 48 hours.
+If you discover a security vulnerability, please **do not** open a public GitHub issue. Contact the maintainers privately via GitHub Security Advisories or email `security@jastx.com`. We aim to acknowledge reports within 48 hours.
