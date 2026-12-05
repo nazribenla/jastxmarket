@@ -84,6 +84,19 @@ export default function ManifestoPage() {
             Explore Codebase on GitHub
           </a>
         </div>
+
+        {/* Showcase Video */}
+        <div className="mx-auto mt-12 max-w-md overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#04070d] p-2 shadow-2xl shadow-emerald-500/10">
+          <video
+            src="/media/demo.mp4"
+            controls
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full rounded-xl"
+          />
+        </div>
       </section>
 
       {/* Three Pillars */}
