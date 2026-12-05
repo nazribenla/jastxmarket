@@ -121,12 +121,20 @@ export default function JastxHomePage() {
               Manifesto
             </Link>
             <a
-              href="https://www.jastxmarket.com/"
+              href="https://jastx.com"
               target="_blank"
               rel="noreferrer"
               className="transition hover:text-white"
             >
-              Market Portal
+              Project Home
+            </a>
+            <a
+              href="https://www.jastxmarket.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 text-[#00f5a0] transition hover:brightness-110"
+            >
+              Trading Portal <ExternalLink className="h-3 w-3" />
             </a>
           </nav>
 
@@ -187,12 +195,20 @@ export default function JastxHomePage() {
                 LAUNCH TERMINAL <ArrowRight className="h-4 w-4" />
               </Link>
               <a
+                href="https://www.jastxmarket.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-sm border border-[#2563eb]/60 bg-[#2563eb]/15 px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-blue-300 transition hover:bg-[#2563eb]/25"
+              >
+                TRADING PORTAL <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <a
                 href="https://github.com/nazribenla/jastxmarket"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-sm border border-white/15 bg-white/[0.02] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-white/30 hover:bg-white/[0.05]"
+                className="inline-flex items-center gap-2 rounded-sm border border-white/15 bg-white/[0.02] px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-white/30 hover:bg-white/[0.05]"
               >
-                VIEW ON GITHUB <ExternalLink className="h-3.5 w-3.5" />
+                GITHUB <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
 

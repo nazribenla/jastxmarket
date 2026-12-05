@@ -27,6 +27,22 @@ export default function ManifestoPage() {
           </Link>
 
           <div className="flex items-center gap-3 text-xs">
+            <a
+              href="https://jastx.com"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden text-slate-400 hover:text-white sm:inline-block"
+            >
+              jastx.com
+            </a>
+            <a
+              href="https://www.jastxmarket.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden rounded-md border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 font-medium text-blue-300 hover:bg-blue-500/20 sm:inline-block"
+            >
+              Trading Portal
+            </a>
             <Link
               href="/terminal"
               className="rounded-md bg-emerald-500 px-3.5 py-1.5 font-semibold text-slate-950 transition hover:bg-emerald-400"

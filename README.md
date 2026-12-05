@@ -9,8 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![NautilusTrader](https://img.shields.io/badge/Core-NautilusTrader%20Rust-0ea5e9.svg)](https://github.com/nautechsystems/nautilus_trader)
 [![ArcticDB](https://img.shields.io/badge/Storage-Man%20Group%20ArcticDB-8b5cf6.svg)](https://github.com/man-group/ArcticDB)
-[![System Site](https://img.shields.io/badge/System-jastx.com-00f5a0.svg)](https://jastx.com)
-[![Market Portal](https://img.shields.io/badge/Portal-jastxmarket.com-2563eb.svg)](https://www.jastxmarket.com/)
+[![Project Homepage](https://img.shields.io/badge/Project%20Home-jastx.com-00f5a0.svg)](https://jastx.com)
+[![Trading Portal](https://img.shields.io/badge/Trading%20Portal-jastxmarket.com-2563eb.svg)](https://www.jastxmarket.com/)
 
 </div>
 
@@ -19,7 +19,10 @@
 # JASTX Market
 
 **Institutional AI quant & TradingView automation, minus the paywall.**  
-**JASTX Market** is an open-source, full-stack AI quantitative trading platform built by the **NOKI Automated Quantitative Research Group**—unifying **TradingView Pine Script transpilation**, **NautilusTrader Rust execution**, **Man Group ArcticDB versioned storage**, a **4-Agent AI Investment Committee**, and an isolated **Capital Vault**. Use the system site at [jastx.com](https://jastx.com) and market portal at [jastxmarket.com](https://www.jastxmarket.com/), or self-host your own copy with every feature unlocked.
+**JASTX Market** is an open-source, full-stack AI quantitative trading platform built by the **NOKI Automated Quantitative Research Group**—unifying **TradingView Pine Script transpilation**, **NautilusTrader Rust execution**, **Man Group ArcticDB versioned storage**, a **4-Agent AI Investment Committee**, and an isolated **Capital Vault**. - **Project Homepage**: **[https://jastx.com](https://jastx.com)**
+- **Trading Portal**: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
+
+Use our official portals above, or self-host your own copy with every feature unlocked.
 
 > [!NOTE]
 > JASTX Market is an open-source quantitative engineering platform and not a registered brokerage. Market data freshness depends on your configured data provider (Finnhub / Yahoo Finance / IBKR). Nothing in this repository constitutes financial or investment advice.

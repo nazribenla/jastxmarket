@@ -564,12 +564,20 @@ export default function QuantWorkbench() {
               Manifesto
             </a>
             <a
+              href="https://jastx.com"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1 text-slate-400 hover:text-cyan-400 lg:flex"
+            >
+              jastx.com <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
               href="https://www.jastxmarket.com/"
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-1 text-slate-400 hover:text-emerald-400 md:flex"
+              className="hidden items-center gap-1 font-medium text-emerald-400 hover:text-emerald-300 md:flex"
             >
-              jastxmarket.com <ExternalLink className="h-3 w-3" />
+              Trading Portal <ExternalLink className="h-3 w-3" />
             </a>
             <a
               href="https://github.com/nazribenla/jastxmarket"
