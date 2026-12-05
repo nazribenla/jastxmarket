@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - JASTX_FINNHUB_API_KEYS=${JASTX_FINNHUB_API_KEYS:-}
+      - JASTX_QUOTE_CACHE_TTL_SECONDS=${JASTX_QUOTE_CACHE_TTL_SECONDS:-60}
+    volumes:
+      - jastx_data_cache:/app/data_cache
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000/api/v1}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  jastx_data_cache:

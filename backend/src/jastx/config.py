@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     api_prefix: str = "/api/v1"
     data_cache_dir: Path = Path(__file__).resolve().parents[2] / "data_cache"
+    finnhub_api_keys: str = ""  # Comma-separated Finnhub free keys for round-robin rotation
+    quote_cache_ttl_seconds: int = 60
     cors_origins: list[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",

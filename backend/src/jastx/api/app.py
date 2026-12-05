@@ -12,8 +12,11 @@ from jastx.api.schemas import (
     BacktestRunResponse,
     OptimizeRequest,
     OptimizeResponse,
+    PortfolioBacktestRequest,
+    PortfolioBacktestResponse,
 )
 from jastx.config import settings
+from jastx.data.quotes import get_equity_quote
 from jastx.data.yahoo import POPULAR_US_SYMBOLS
 from jastx.engine.backtester import (
     STRATEGY_CATALOG,
@@ -21,6 +24,7 @@ from jastx.engine.backtester import (
     optimize_strategy_grid,
     run_backtest,
 )
+from jastx.engine.portfolio import run_portfolio_backtest
 
 app = FastAPI(
     title=settings.app_name,
@@ -51,6 +55,16 @@ def health_check() -> dict:
 @app.get(f"{settings.api_prefix}/market/watchlist")
 def get_watchlist() -> dict:
     return {"symbols": POPULAR_US_SYMBOLS}
+
+
+@app.get(f"{settings.api_prefix}/market/quote/{{symbol}}")
+def get_quote(symbol: str) -> dict:
+    try:
+        return get_equity_quote(symbol)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch quote: {exc}") from exc
 
 
 @app.get(f"{settings.api_prefix}/strategies")
@@ -94,3 +108,21 @@ def execute_optimization(payload: OptimizeRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Optimization failed: {exc}") from exc
+
+
+@app.post(f"{settings.api_prefix}/portfolio/backtest", response_model=PortfolioBacktestResponse)
+def execute_portfolio_backtest(payload: PortfolioBacktestRequest) -> dict:
+    try:
+        return run_portfolio_backtest(
+            symbols=payload.symbols,
+            strategy_id=payload.strategy_id,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            initial_capital=payload.initial_capital,
+            params=payload.params,
+            data_source=payload.data_source,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Portfolio backtest failed: {exc}") from exc

@@ -87,3 +87,54 @@ class OptimizeResponse(BaseModel):
     evaluated_sets: int
     sort_by: str
     results: list[OptimizationEntry]
+
+
+class PortfolioBacktestRequest(BaseModel):
+    symbols: list[str] = Field(default=["AAPL", "NVDA", "MSFT", "SPY"], min_length=2, max_length=10)
+    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum"] = Field(default="ema_cross")
+    start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
+    params: dict[str, Any] = Field(default_factory=dict)
+    data_source: Literal["yahoo", "synthetic"] = Field(default="yahoo")
+
+
+class SymbolAllocationResult(BaseModel):
+    symbol: str
+    allocated_capital: float
+    final_equity: float
+    pnl: float
+    total_return_pct: float
+    sharpe_ratio: float
+    max_drawdown_pct: float
+    win_rate_pct: float
+    total_orders: int
+
+
+class PortfolioMetrics(BaseModel):
+    initial_capital: float
+    final_equity: float
+    total_return_pct: float
+    benchmark_return_pct: float
+    cagr_pct: float
+    sharpe_ratio: float
+    max_drawdown_pct: float
+    total_orders: int
+
+
+class PortfolioEquityPoint(BaseModel):
+    date: str
+    equity: float
+    benchmark: float
+    drawdown_pct: float
+
+
+class PortfolioBacktestResponse(BaseModel):
+    engine: str
+    strategy_id: str
+    symbols: list[str]
+    start_date: str
+    end_date: str
+    metrics: PortfolioMetrics
+    allocations: list[SymbolAllocationResult]
+    equity_curve: list[PortfolioEquityPoint]

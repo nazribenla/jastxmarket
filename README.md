@@ -26,6 +26,8 @@ While **NautilusTrader** delivers deterministic, nanosecond-grade Rust/Python ba
   - `EMA Trend Crossover` (`EmaCrossStrategy`)
   - `RSI Mean Reversion` (`RsiReversionStrategy`)
   - `MACD Momentum Crossover` (`MacdMomentumStrategy`)
+- **Live Market Quotes & TradingView Charts**: Embedded **TradingView** real-time US equity charts paired with a **Finnhub** multi-key round-robin quote adapter (with zero-config automatic fallback to Yahoo Finance).
+- **Multi-Asset Portfolio Backtesting**: Simulate equal-weight US equity/ETF baskets (`AAPL`, `NVDA`, `MSFT`, `SPY`, etc.) with aggregated equity curves, portfolio Sharpe/Drawdown, and per-asset PnL attribution.
 - **One-Click Grid Optimization**: Fast in-memory parameter grid search ranked by Sharpe Ratio, Total Return, or CAGR with one-click *Apply & Run*.
 - **MIT Licensed & Extensible**: Clean decoupled architecture ready for Interactive Brokers (IBKR), custom factor pipelines, and AI strategy copilots.
 
@@ -67,6 +69,15 @@ jastxmarket/
 - **Python 3.11+** & **[uv](https://docs.astral.sh/uv/)** (recommended) or `pip`
 - **Node.js 20+** & `npm`
 
+### 0. One-Click Docker Compose (Fastest)
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+Then open **[http://localhost:3000](http://localhost:3000)** (Web Workbench) and **[http://localhost:8000/docs](http://localhost:8000/docs)** (Swagger API).
+
 ### 1. Start the Backend (NautilusTrader + FastAPI)
 
 ```bash
@@ -105,9 +116,11 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser, pick a 
 | :--- | :--- | :--- |
 | `GET` | `/api/v1/health` | Health check & NautilusTrader engine version |
 | `GET` | `/api/v1/market/watchlist` | Popular US equities & ETFs watchlist |
+| `GET` | `/api/v1/market/quote/{symbol}` | Latest US equity quote (Finnhub multi-key + Yahoo fallback) |
 | `GET` | `/api/v1/strategies` | Available strategies and parameter schemas |
 | `POST` | `/api/v1/backtest/run` | Execute an event-driven NautilusTrader backtest |
 | `POST` | `/api/v1/backtest/optimize` | Run a parameter grid search and rank top sets |
+| `POST` | `/api/v1/portfolio/backtest` | Run a multi-symbol portfolio backtest with per-asset attribution |
 
 ---
 

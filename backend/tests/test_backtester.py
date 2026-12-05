@@ -102,3 +102,24 @@ def test_macd_momentum_and_grid_optimizer():
     assert body["evaluated_sets"] == 9
     assert len(body["results"]) == 9
     assert body["results"][0]["sharpe_ratio"] >= body["results"][-1]["sharpe_ratio"]
+
+
+def test_portfolio_backtest_api_synthetic():
+    res = client.post(
+        "/api/v1/portfolio/backtest",
+        json={
+            "symbols": ["AAPL", "MSFT", "SPY"],
+            "strategy_id": "ema_cross",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "initial_capital": 150000,
+            "params": {"fast_ema_period": 10, "slow_ema_period": 30},
+            "data_source": "synthetic",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["symbols"]) == 3
+    assert len(body["allocations"]) == 3
+    assert body["metrics"]["initial_capital"] == 150000.0
+    assert len(body["equity_curve"]) > 200
