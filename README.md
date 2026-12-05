@@ -34,6 +34,7 @@ The codebase is open. The new era begins now. Join JASTX and help us forge the n
 **Institutional AI quant & TradingView automation, minus the paywall.**  
 **JASTX Market** is an open-source, full-stack AI quantitative trading platform built by the **JASTX Automated Quantitative Research Group**—unifying **TradingView Pine Script transpilation**, **NautilusTrader Rust execution**, **Man Group ArcticDB versioned storage**, a **4-Agent AI Investment Committee**, and an isolated **Capital Vault**. - **Project Homepage**: **[https://jastx.com](https://jastx.com)**
 - **Trading Portal**: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
+- **System Research Whitepaper**: **[docs/RESEARCH_OVERVIEW.md](docs/RESEARCH_OVERVIEW.md)**
 
 Use our official portals above, or self-host your own copy with every feature unlocked.
 
