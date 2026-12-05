@@ -3,7 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import LiquidityHeatmapCanvas from "@/components/LiquidityHeatmapCanvas";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const TICKER_ITEMS = [
   "PINE SCRIPT V4/V5/V6 -> RUST COMPILER",
@@ -179,10 +181,10 @@ function Reveal({
 }
 
 export default function InteractiveHome() {
+  const { t } = useI18n();
   const [scrollPct, setScrollPct] = useState(0);
   const [activeFeedIdx, setActiveFeedIdx] = useState(0);
   const [liveLatency, setLiveLatency] = useState("0.038");
-  const [billing, setBilling] = useState<"annual" | "quarterly">("annual");
 
   useEffect(() => {
     const onScroll = () => {
@@ -228,21 +230,24 @@ export default function InteractiveHome() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 text-[13px] text-[#8a8f98] md:flex">
+          <nav className="hidden items-center gap-7 text-[13px] text-[#8a8f98] md:flex">
             <a href="#architecture" className="transition-colors hover:text-white">
-              Architecture
+              {t("home.nav.architecture")}
             </a>
             <a href="#liquidity" className="transition-colors hover:text-white">
-              Liquidity Radar
+              {t("home.nav.liquidity")}
             </a>
             <a href="#engines" className="transition-colors hover:text-white">
-              Engines
+              {t("home.nav.engines")}
             </a>
             <a href="#pricing" className="transition-colors hover:text-white">
-              Pricing
+              {t("home.nav.pricing")}
             </a>
             <Link href="/manifesto" className="transition-colors hover:text-white">
-              Research
+              {t("home.nav.research")}
+            </Link>
+            <Link href="/trade" className="font-medium text-emerald-400 transition-colors hover:text-emerald-300">
+              {t("home.nav.trade")}
             </Link>
             <a
               href="https://www.jastxmarket.com/"
@@ -250,12 +255,13 @@ export default function InteractiveHome() {
               rel="noreferrer"
               className="group inline-flex items-center gap-1 text-[#c6a46c] transition-colors hover:text-[#dfbf8a]"
             >
-              Trading Portal
+              {t("nav.tradingPortal")}
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </nav>
 
           <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <a
               href="https://github.com/nazribenla/jastxmarket"
               target="_blank"
@@ -268,7 +274,7 @@ export default function InteractiveHome() {
               href="/terminal"
               className="group inline-flex items-center gap-1.5 bg-white px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#060608] transition-all duration-200 hover:bg-[#e4e4e7]"
             >
-              Terminal
+              {t("home.nav.terminal")}
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -289,19 +295,14 @@ export default function InteractiveHome() {
               </div>
 
               <h1 className="font-display text-[48px] font-semibold leading-[0.98] tracking-[-0.04em] text-white sm:text-[64px] lg:text-[74px]">
-                Retail Trades Noise.
+                {t("home.hero.title1")}
                 <span className="mt-2 block text-[#8a8f98]">
-                  We Trade Deterministic Code.
+                  {t("home.hero.title2")}
                 </span>
               </h1>
 
               <p className="mt-8 max-w-xl text-[16px] leading-[1.7] text-[#8a8f98]">
-                Born from the core engineering DNA of TradingView.{" "}
-                <span className="text-[#f5f5f7]">JASTX Market</span> is a 100% open-source,
-                institutional AI quantitative trading infrastructure uniting{" "}
-                <span className="text-[#f5f5f7]">NautilusTrader Rust</span>,{" "}
-                <span className="text-[#f5f5f7]">Man Group ArcticDB</span>, and an isolated{" "}
-                <span className="text-[#f5f5f7]">Capital Vault</span>.
+                {t("home.hero.desc")}
               </p>
 
               {/* High-Contrast Monochrome + Champagne CTAs with tactile hover motion */}
@@ -310,25 +311,23 @@ export default function InteractiveHome() {
                   href="/terminal"
                   className="group inline-flex items-center gap-2.5 bg-white px-6 py-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#060608] transition-all duration-200 hover:bg-[#e4e4e7]"
                 >
-                  Launch Quant Terminal
+                  {t("home.hero.ctaTerminal")}
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
-                <a
-                  href="https://www.jastxmarket.com/"
-                  target="_blank"
-                  rel="noreferrer"
+                <Link
+                  href="/trade"
                   className="group inline-flex items-center gap-2 border border-[#c6a46c]/50 bg-[#c6a46c]/[0.07] px-6 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#e5cba0] transition-all duration-200 hover:border-[#c6a46c] hover:bg-[#c6a46c]/15"
                 >
-                  Trading Portal
+                  {t("home.hero.ctaTrade")}
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                </Link>
                 <a
                   href="https://github.com/nazribenla/jastxmarket"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 border border-white/[0.12] px-5 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#a1a1aa] transition-all duration-200 hover:border-white/30 hover:text-white"
                 >
-                  Source Code
+                  {t("home.hero.ctaSource")}
                 </a>
               </div>
             </div>
@@ -435,15 +434,14 @@ export default function InteractiveHome() {
             <div className="mb-16 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
                 <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6a46c]">
-                  01 / INSTITUTIONAL FRAMEWORK
+                  {t("home.sec1.kicker")}
                 </div>
                 <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-                  Perception, Reasoning, and Custody in One System.
+                  {t("home.sec1.title")}
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-relaxed text-[#8a8f98]">
-                Engineered from first principles to remove the fracture between TradingView
-                research, AI decision-making, and deterministic production execution.
+                {t("home.sec1.desc")}
               </p>
             </div>
           </Reveal>
@@ -490,16 +488,14 @@ export default function InteractiveHome() {
               <div className="flex flex-col justify-between bg-[#060608] p-8 lg:col-span-5 lg:p-10">
                 <div>
                   <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6a46c]">
-                    02 / ORDER FLOW X-RAY
+                    {t("home.sec2.kicker")}
                   </div>
                   <h2 className="font-display text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-[42px]">
-                    X-Ray Vision of
-                    <span className="block text-[#8a8f98]">Liquidity Clusters.</span>
+                    {t("home.sec2.title1")}
+                    <span className="block text-[#8a8f98]">{t("home.sec2.title2")}</span>
                   </h2>
                   <p className="mt-6 text-[14.5px] leading-[1.7] text-[#8a8f98]">
-                    Expose directional liquidation bands and institutional stop-hunt zones directly
-                    behind your candlesticks. Aggregates multi-venue open interest and depth across
-                    equities, ETFs, and derivatives into a real-time 60 FPS Viridis heatmap.
+                    {t("home.sec2.desc")}
                   </p>
                 </div>
 
@@ -512,7 +508,7 @@ export default function InteractiveHome() {
                     href="/terminal"
                     className="group inline-flex w-full items-center justify-between border border-white/[0.14] bg-white/[0.03] px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-all duration-200 hover:bg-white hover:text-[#060608]"
                   >
-                    <span>Explore Live Terminal</span>
+                    <span>{t("home.sec2.cta")}</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                 </div>
@@ -563,17 +559,17 @@ export default function InteractiveHome() {
             <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6a46c]">
-                  03 / CORE INFRASTRUCTURE
+                  {t("home.sec3.kicker")}
                 </div>
                 <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-                  Four Flagship Engines.
+                  {t("home.sec3.title")}
                 </h2>
               </div>
               <Link
                 href="/manifesto"
                 className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#c6a46c] transition-colors hover:text-white"
               >
-                Read System Research Overview
+                {t("home.sec3.cta")}
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
             </div>
@@ -611,42 +607,19 @@ export default function InteractiveHome() {
             <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
                 <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#c6a46c]">
-                  04 / ACCESS &amp; SUBSCRIPTIONS
+                  {t("home.sec4.kicker")}
                 </div>
                 <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-                  Open-Source Core. Institutional Acceleration.
+                  {t("home.sec4.title")}
                 </h2>
                 <p className="mt-4 text-[15px] leading-relaxed text-[#8a8f98]">
-                  Run the complete MIT-licensed stack locally forever, or subscribe for managed
-                  low-latency US tick feeds, unlimited 4-Agent compute, and isolated Capital Vault
-                  custody.
+                  {t("home.sec4.desc")}
                 </p>
               </div>
 
-              {/* Interactive Billing Cycle Toggle */}
-              <div className="inline-flex border border-white/[0.12] bg-[#060608] p-1 font-mono text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => setBilling("annual")}
-                  className={`px-4 py-2 uppercase tracking-[0.14em] transition-all duration-200 ${
-                    billing === "annual"
-                      ? "bg-white font-bold text-[#060608]"
-                      : "text-[#8a8f98] hover:text-white"
-                  }`}
-                >
-                  Annual (Best Value)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBilling("quarterly")}
-                  className={`px-4 py-2 uppercase tracking-[0.14em] transition-all duration-200 ${
-                    billing === "quarterly"
-                      ? "bg-white font-bold text-[#060608]"
-                      : "text-[#8a8f98] hover:text-white"
-                  }`}
-                >
-                  Quarterly
-                </button>
+              {/* Monthly Billing Badge */}
+              <div className="inline-flex items-center border border-[#c6a46c]/40 bg-[#060608] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e5cba0]">
+                {t("home.pricing.annual")}
               </div>
             </div>
           </Reveal>
@@ -690,7 +663,7 @@ export default function InteractiveHome() {
                   href="/terminal"
                   className="mt-10 block w-full border border-white/[0.14] py-3.5 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:border-white/40 hover:bg-white/[0.04]"
                 >
-                  Launch Free Terminal
+                  {t("home.pricing.freeBtn")}
                 </Link>
               </div>
             </SpotlightCell>
@@ -706,10 +679,10 @@ export default function InteractiveHome() {
                   </div>
                   <div className="mt-6 flex items-baseline gap-2">
                     <span className="font-display text-5xl font-semibold tracking-tight text-white tabular-nums">
-                      {billing === "annual" ? "$999" : "$299"}
+                      $999
                     </span>
                     <span className="font-mono text-xs text-[#8a8f98]">
-                      {billing === "annual" ? "/ year" : "/ quarter"}
+                      {t("home.pricing.quarterly")}
                     </span>
                   </div>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-[#8a8f98]">
@@ -740,7 +713,7 @@ export default function InteractiveHome() {
                   rel="noreferrer"
                   className="mt-10 block w-full bg-white py-3.5 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#060608] transition-colors hover:bg-[#e4e4e7]"
                 >
-                  Subscribe Pro — {billing === "annual" ? "$999" : "$299"}
+                  {t("home.pricing.proBtn")} — $999{t("home.pricing.quarterly")}
                 </a>
               </div>
             </SpotlightCell>
@@ -755,10 +728,10 @@ export default function InteractiveHome() {
                   </div>
                   <div className="mt-6 flex items-baseline gap-2">
                     <span className="font-display text-5xl font-semibold tracking-tight text-white tabular-nums">
-                      {billing === "annual" ? "$2,999" : "$899"}
+                      $2,999
                     </span>
                     <span className="font-mono text-xs text-[#6b7280]">
-                      {billing === "annual" ? "/ year" : "/ quarter"}
+                      {t("home.pricing.quarterly")}
                     </span>
                   </div>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-[#8a8f98]">
@@ -789,7 +762,7 @@ export default function InteractiveHome() {
                   rel="noreferrer"
                   className="mt-10 block w-full border border-[#c6a46c]/60 bg-[#c6a46c]/10 py-3.5 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e5cba0] transition-colors hover:bg-[#c6a46c]/20"
                 >
-                  Subscribe Institutional — {billing === "annual" ? "$2,999" : "$899"}
+                  {t("home.pricing.instBtn")} — $2,999{t("home.pricing.quarterly")}
                 </a>
               </div>
             </SpotlightCell>

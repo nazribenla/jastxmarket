@@ -287,7 +287,7 @@ JASTX Market enforces paper-first broker port guards, hard-coded max daily loss 
 
 JASTX Market follows an **Open-Core** model: the full backtesting engine, Pine Lab transpiler, and local terminal are **100% open-source (MIT)** forever. For active traders and institutional desks who want managed low-latency infrastructure, dedicated data feeds, and SLA-backed execution support, we offer managed plans on **[jastx.com/#pricing](https://jastx.com/#pricing)** and **[jastxmarket.com](https://www.jastxmarket.com/)**:
 
-| Capability | Open-Source (`$0` / forever) | Pro Quant (`$999` / year) | Institutional Desk (`$2,999` / year) |
+| Capability | Open-Source (`$0` / forever) | Pro Quant (`$999` / month) | Institutional Desk (`$2,999` / month) |
 | :--- | :---: | :---: | :---: |
 | **NautilusTrader Rust Core & 7 Built-In Strategies** | ✅ Included | ✅ Included | ✅ Included |
 | **Local Man Group ArcticDB & Docker Self-Host** | ✅ Included | ✅ Included | ✅ Managed S3 Cluster |

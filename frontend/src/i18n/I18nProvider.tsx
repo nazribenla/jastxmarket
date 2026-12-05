@@ -23,12 +23,6 @@ function detectInitialLocale(): Locale {
   if (saved && SUPPORTED_LOCALES.some((l) => l.code === saved)) {
     return saved;
   }
-  const nav = (window.navigator.language || "en").toLowerCase();
-  if (nav.startsWith("zh")) return "zh-TW";
-  if (nav.startsWith("fr")) return "fr";
-  if (nav.startsWith("pt")) return "pt";
-  if (nav.startsWith("ja")) return "ja";
-  if (nav.startsWith("ko")) return "ko";
   return "en";
 }
 
