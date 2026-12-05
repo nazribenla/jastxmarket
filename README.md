@@ -17,7 +17,20 @@
 ---
 
 # JASTX Market
+Born from the Core DNA of TradingView. Pioneering the AI Era of Global Quantitative Trading.
 
+We are the NOKI Automated Quantitative Research Group—an elite engineering and quant team rooted directly within the TradingView ecosystem. For years, we have built and witnessed the charting and automated execution infrastructure relied upon by tens of millions of traders worldwide. Yet, as large language models and autonomous agents reshape the technological landscape, legacy rule-based frameworks are reaching their limits. Rising to meet this paradigm shift, we made a bold decision: to break free from conventional constraints, architect a next-generation AI quantitative trading platform from the ground up, and release it 100% open-source to empower the global developer and trading community.
+
+NOKI is far more than a trading tool—it is a full-stack intelligent execution engine bridging premier financial data with frontier AI intelligence:
+
+Native Fusion of Full-Spectrum TradingView Indicators & Dynamic Standards: Backed by our native heritage, the platform natively unifies TradingView’s exhaustive library of technical indicators, multi-timeframe pattern algorithms, and real-time dynamic market benchmarks. Rather than reacting to fragmented price ticks, your AI operates with a panoramic, institutional-grade view of the entire market.
+
+Flagship High-Throughput AI Data Engine: Purpose-built for low-latency financial reasoning, our core data engine ingests, normalizes, and vectorizes massive streams of multi-dimensional market signals in real time—enabling frontier AI models to synthesize market sentiment, evaluate complex factors, and formulate high-conviction execution decisions within milliseconds.
+
+Institutional-Grade Security & Ultra-Resilient Capital Vault: Speed means nothing without absolute trust. Engineered with defense-in-depth security protocols, deterministic hard-coded risk circuit breakers, and an isolated, high-security Capital Vault, NOKI safeguards every API execution, portfolio rebalance, and asset custody workflow under strict cryptographic and programmatic control.
+
+From real-time market perception and autonomous reasoning to frictionless automated execution, NOKI is eliminating the technological divide between institutions and independent builders—accelerating the future of AI-driven trading automation.
+The codebase is open. The new era begins now. Join NOKI and help us forge the next global standard in intelligent trading.
 **Institutional AI quant & TradingView automation, minus the paywall.**  
 **JASTX Market** is an open-source, full-stack AI quantitative trading platform built by the **NOKI Automated Quantitative Research Group**—unifying **TradingView Pine Script transpilation**, **NautilusTrader Rust execution**, **Man Group ArcticDB versioned storage**, a **4-Agent AI Investment Committee**, and an isolated **Capital Vault**. - **Project Homepage**: **[https://jastx.com](https://jastx.com)**
 - **Trading Portal**: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
