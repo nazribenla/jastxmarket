@@ -56,8 +56,9 @@ Use our official portals above, or self-host your own copy with every feature un
 10. [🌍 Market Support](#-market-support)
 11. [🧪 Scripts and Tests](#-scripts-and-tests)
 12. [🛡️ Security & Capital Vault](#️-security--capital-vault)
-13. [🌱 NOKI Research Group Manifesto](#-noki-research-group-manifesto)
-14. [🤝 Contributing, License & Acknowledgements](#-contributing-license--acknowledgements)
+13. [💎 Plans & Managed Subscriptions](#-plans--managed-subscriptions)
+14. [🌱 NOKI Research Group Manifesto](#-noki-research-group-manifesto)
+15. [🤝 Contributing, License & Acknowledgements](#-contributing-license--acknowledgements)
 
 ---
 
@@ -278,6 +279,25 @@ cd frontend && npm run build
 ## 🛡️ Security & Capital Vault
 
 JASTX Market enforces paper-first broker port guards, hard-coded max daily loss & order notional limits, and VIX-driven dynamic cash floors. See [SECURITY.md](SECURITY.md) for architecture details and responsible vulnerability disclosure.
+
+---
+
+## 💎 Plans & Managed Subscriptions
+
+JASTX Market follows an **Open-Core** model: the full backtesting engine, Pine Lab transpiler, and local terminal are **100% open-source (MIT)** forever. For active traders and institutional desks who want managed low-latency infrastructure, dedicated data feeds, and SLA-backed execution support, we offer managed plans on **[jastx.com/#pricing](https://jastx.com/#pricing)** and **[jastxmarket.com](https://www.jastxmarket.com/)**:
+
+| Capability | Open-Source (`$0` / forever) | Pro Quant (`$999` / year) | Institutional Desk (`$2,999` / year) |
+| :--- | :---: | :---: | :---: |
+| **NautilusTrader Rust Core & 7 Built-In Strategies** | ✅ Included | ✅ Included | ✅ Included |
+| **Local Man Group ArcticDB & Docker Self-Host** | ✅ Included | ✅ Included | ✅ Managed S3 Cluster |
+| **Pine Lab (TradingView Pine v4/v5/v6 → Rust)** | ✅ Standard | ✅ Full Auto-Transpiler | ✅ Bespoke Porting by NOKI |
+| **4-Agent AI Investment Committee** | BYO API Key | ✅ Unlimited Managed LLM | ✅ Dedicated Private Models |
+| **Live US Market Feeds & Liquidity Heatmap** | Free Tier (Yahoo / BYO Finnhub) | ✅ Managed Low-Latency Feeds | ✅ Multi-Venue Institutional Feeds |
+| **IBKR Paper/Live Execution & Capital Vault** | Self-Managed | ✅ Managed Bridge + Alerts | ✅ Isolated Multi-Account Vault |
+| **Engineering Support & SLA** | GitHub Community | Priority Updates | ✅ 1-on-1 NOKI Quant Support |
+
+- **Compare Plans**: **[https://jastx.com/#pricing](https://jastx.com/#pricing)**
+- **Activate Subscription / Trading Portal**: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
 
 ---
 
