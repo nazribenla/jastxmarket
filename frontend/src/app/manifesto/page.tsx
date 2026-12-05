@@ -18,9 +18,7 @@ export default function ManifestoPage() {
       <header className="border-b border-slate-800/80 bg-[#060b16]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 ring-1 ring-emerald-400/50">
-              <Zap className="h-4 w-4 text-emerald-400" />
-            </div>
+            <img src="/logo.png" alt="JASTX Market Logo" className="h-8 w-8 object-contain" />
             <span className="font-mono text-sm font-bold tracking-wider text-white">
               JASTX <span className="text-emerald-400">MARKET</span>
             </span>

@@ -2,18 +2,19 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  Bot,
+  Check,
   Code2,
   Cpu,
   Database,
   ExternalLink,
-  Layers,
   Lock,
+  Radar,
   ShieldCheck,
   Sparkles,
   Terminal,
   Zap,
 } from "lucide-react";
+import LiquidityHeatmapCanvas from "@/components/LiquidityHeatmapCanvas";
 
 const MARQUEE_ITEMS = [
   "TRADINGVIEW PINE SCRIPT -> RUST TRANSPILER",
@@ -99,9 +100,11 @@ export default function JastxHomePage() {
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#050507]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-white/[0.03]">
-              <Zap className="h-4 w-4 text-[#00f5a0]" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="JASTX Market Logo"
+              className="h-9 w-9 object-contain"
+            />
             <span className="font-mono text-sm font-bold tracking-[0.16em] text-white">
               JASTX<span className="text-[#2563eb]">_MARKET</span>
             </span>
@@ -113,6 +116,9 @@ export default function JastxHomePage() {
             </a>
             <a href="#engines" className="transition hover:text-white">
               Core Engines
+            </a>
+            <a href="#pricing" className="transition hover:text-white">
+              Pricing
             </a>
             <Link href="/terminal" className="transition hover:text-white">
               AI Terminal
@@ -332,6 +338,92 @@ export default function JastxHomePage() {
         </div>
       </section>
 
+      {/* SECTION 2.5: X-RAY VISION OF LIQUIDATION CLUSTERS (AlienAlgorithms Signature Section) */}
+      <section className="mx-auto max-w-7xl px-6 pb-24">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Left Explanation Card */}
+          <div className="alien-card flex flex-col justify-between rounded-xl p-7 lg:col-span-5">
+            <div>
+              <div className="mb-3 flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#38bdf8]">
+                <Radar className="h-3.5 w-3.5" />
+                TRADINGVIEW NATIVE LIQUIDITY HEATMAP
+              </div>
+              <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-white sm:text-[44px]">
+                X-Ray Vision of
+                <span className="block text-[#2563eb]">Liquidity Clusters</span>
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-slate-300">
+                Expose directional liquidation and institutional stop-hunt clusters directly inside
+                TradingView and the JASTX Quant Terminal.
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                Reads multi-venue open interest and order-book depth across equities, ETFs, and
+                crypto derivatives, projects leverage thresholds, and renders a Viridis liquidity
+                heatmap directly behind your candles.
+              </p>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#38bdf8]">
+                  FULL HEATMAP BREAKDOWN
+                </div>
+                <div className="mt-1 text-xs text-slate-400">
+                  Live model telemetry, cluster thresholds &amp; Pine Lab setup.
+                </div>
+              </div>
+              <Link
+                href="/terminal"
+                className="rounded-sm border border-[#38bdf8]/50 bg-[#38bdf8]/10 px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#38bdf8] transition hover:bg-[#38bdf8]/20"
+              >
+                EXPLORE HEATMAP →
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Live Canvas Heatmap */}
+          <div className="alien-card rounded-xl p-4 lg:col-span-7">
+            <LiquidityHeatmapCanvas />
+          </div>
+        </div>
+
+        {/* Bottom 3 Feature Cards */}
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="alien-card rounded-xl p-6">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#00f5a0]">
+              <Zap className="h-3 w-3" /> CLUSTER RADAR
+            </div>
+            <h3 className="mt-2.5 font-display text-xl font-bold text-white">Find Forced Flow</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              The brightest bands hold the highest estimated forced liquidations, while row labels
+              surface exact cluster prices and notional sizes on both sides of price.
+            </p>
+          </div>
+
+          <div className="alien-card rounded-xl p-6">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#38bdf8]">
+              <ShieldCheck className="h-3 w-3" /> SWEEP BIAS
+            </div>
+            <h3 className="mt-2.5 font-display text-xl font-bold text-white">Spot The Sweep</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              When price trades through a dense cluster, its band terminates immediately—marking
+              stop-sweep absorption and triggering AI Desk risk alerts.
+            </p>
+          </div>
+
+          <div className="alien-card rounded-xl p-6">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#a78bfa]">
+              <Code2 className="h-3 w-3" /> TRADINGVIEW NATIVE
+            </div>
+            <h3 className="mt-2.5 font-display text-xl font-bold text-white">Review On-Chart</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              The heatmap sits directly behind your TradingView candles alongside market structure,
+              RSI-2 signals, and Pine Lab backtest overlays on a single screen.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 3: CORE ENGINES DEEP DIVE */}
       <section id="engines" className="border-t border-white/[0.06] bg-[#06070b] py-24">
         <div className="mx-auto max-w-7xl px-6">
@@ -378,7 +470,167 @@ export default function JastxHomePage() {
         </div>
       </section>
 
-      {/* SECTION 4: FINAL CTA */}
+      {/* SECTION 4: PRICING / SUBSCRIPTION PLANS (AlienAlgorithms Style) */}
+      <section id="pricing" className="border-t border-white/[0.06] bg-[#050507] py-24">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-14 text-center">
+            <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#00f5a0]">
+              <span className="h-1.5 w-1.5 bg-[#00f5a0]" />
+              SUBSCRIPTION &amp; ENTERPRISE ACCESS
+            </div>
+            <h2 className="font-display text-4xl font-bold tracking-[-0.02em] text-white sm:text-5xl">
+              Read liquidity before the market reacts
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+              Start free with our 100% open-source core, or unlock dedicated low-latency AI quant
+              infrastructure, managed ArcticDB clusters, and institutional execution support.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Tier 1: Open-Source Free */}
+            <div className="alien-card flex flex-col justify-between rounded-xl p-7">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+                    Open-Source
+                  </span>
+                  <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                    MIT LICENSE
+                  </span>
+                </div>
+                <div className="mt-5 flex items-baseline gap-1.5">
+                  <span className="font-display text-4xl font-bold text-white">$0</span>
+                  <span className="font-mono text-xs text-slate-500">/ forever</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                  Self-hosted open-source core for independent quant builders and researchers.
+                </p>
+
+                <ul className="mt-6 space-y-3 text-xs text-slate-300">
+                  {[
+                    "NautilusTrader Rust Backtest Engine",
+                    "Local Man Group ArcticDB Storage",
+                    "7 Built-In Strategies + Pine Lab Transpiler",
+                    "Standard 4-Agent AI Desk (BYO API Key)",
+                    "Docker Compose Self-Hosting",
+                  ].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                href="/terminal"
+                className="mt-8 block w-full rounded-sm border border-white/15 bg-white/[0.03] py-3 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:border-white/30 hover:bg-white/[0.06]"
+              >
+                LAUNCH FREE TERMINAL
+              </Link>
+            </div>
+
+            {/* Tier 2: Pro Quant ($999) */}
+            <div className="alien-card relative flex flex-col justify-between rounded-xl border-[#00f5a0]/50 p-7 shadow-[0_0_45px_rgba(0,245,160,0.09)]">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00f5a0]">
+                    Pro Quant
+                  </span>
+                  <span className="rounded bg-[#00f5a0]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#00f5a0] ring-1 ring-[#00f5a0]/40">
+                    MOST POPULAR
+                  </span>
+                </div>
+                <div className="mt-5 flex items-baseline gap-1.5">
+                  <span className="font-display text-5xl font-bold text-white">$999</span>
+                  <span className="font-mono text-xs text-slate-400">/ year</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                  Everything active systematic traders need—managed AI agents, premium real-time
+                  US feeds, and live IBKR execution pipelines.
+                </p>
+
+                <ul className="mt-6 space-y-3 text-xs text-slate-200">
+                  {[
+                    "Everything in Open-Source Core",
+                    "Dedicated Managed Finnhub & Live US Tick Feeds",
+                    "Unlimited 4-Agent AI Committee & LLM Reasoning",
+                    "Full Pine Script v5/v6 -> Rust Auto-Transpiler",
+                    "Interactive Brokers (IBKR) Paper & Live Bridge",
+                    "Capital Vault Circuit Breakers & Telegram Alerts",
+                    "Priority NOKI Research Group Strategy Updates",
+                  ].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00f5a0]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href="https://www.jastxmarket.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-8 block w-full rounded-sm bg-gradient-to-r from-[#00f5a0] to-[#00d9f5] py-3 text-center font-mono text-xs font-extrabold uppercase tracking-[0.14em] text-[#050507] shadow-[0_0_25px_rgba(0,245,160,0.2)] transition hover:brightness-110"
+              >
+                SUBSCRIBE PRO ($999)
+              </a>
+            </div>
+
+            {/* Tier 3: Institutional Desk ($2,999) */}
+            <div className="alien-card flex flex-col justify-between rounded-xl border-[#2563eb]/50 p-7 shadow-[0_0_45px_rgba(37,99,235,0.1)]">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blue-400">
+                    Institutional Desk
+                  </span>
+                  <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-300 ring-1 ring-blue-500/40">
+                    ENTERPRISE
+                  </span>
+                </div>
+                <div className="mt-5 flex items-baseline gap-1.5">
+                  <span className="font-display text-5xl font-bold text-white">$2,999</span>
+                  <span className="font-mono text-xs text-slate-400">/ year</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                  Built for prop desks, family offices, and quantitative teams requiring isolated
+                  vault custody and bespoke execution engineering.
+                </p>
+
+                <ul className="mt-6 space-y-3 text-xs text-slate-200">
+                  {[
+                    "Everything in Pro Quant",
+                    "Dedicated Isolated Capital Vault & Multi-Account OMS",
+                    "Custom Man Group ArcticDB S3 Cluster Deployment",
+                    "Bespoke Pine Script -> Rust Strategy Porting by NOKI",
+                    "Multi-Asset Portfolio Attribution & Custom VaR Rules",
+                    "Direct 1-on-1 Engineering Support & SLA",
+                    "Private On-Premise / Bare-Metal Deployment License",
+                  ].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href="https://www.jastxmarket.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-8 block w-full rounded-sm border border-[#2563eb]/70 bg-[#2563eb]/20 py-3 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-blue-200 transition hover:bg-[#2563eb]/35"
+              >
+                SUBSCRIBE INSTITUTIONAL ($2,999)
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: FINAL CTA */}
       <section className="relative mx-auto max-w-7xl px-6 py-24 text-center">
         <div className="alien-card mx-auto max-w-4xl rounded-2xl px-8 py-16">
           <div className="mb-4 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#00f5a0]">

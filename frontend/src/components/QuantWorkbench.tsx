@@ -466,10 +466,12 @@ export default function QuantWorkbench() {
       {/* Main Terminal Header */}
       <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#060b16]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-cyan-500/20 ring-1 ring-emerald-400/50">
-              <Zap className="h-5 w-5 text-emerald-400" />
-            </div>
+          <a href="/" className="flex items-center gap-3">
+            <img
+              src="/logo.png"
+              alt="JASTX Market Logo"
+              className="h-9 w-9 object-contain"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-wider text-white">
@@ -483,7 +485,7 @@ export default function QuantWorkbench() {
                 Born from TradingView DNA · NautilusTrader Rust · Man Group ArcticDB · Capital Vault
               </p>
             </div>
-          </div>
+          </a>
 
           {/* Terminal Mode Tabs */}
           <nav className="flex items-center rounded-lg border border-slate-800 bg-slate-950/90 p-1 text-xs">
