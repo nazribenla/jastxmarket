@@ -26,7 +26,7 @@ from jastx.api.schemas import (
     PortfolioBacktestResponse,
 )
 from jastx.config import settings
-from jastx.data.quotes import get_equity_quote
+from jastx.data.quotes import get_crypto_perp_quote, get_unified_quote
 from jastx.data.yahoo import POPULAR_US_SYMBOLS
 from jastx.engine.backtester import (
     STRATEGY_CATALOG,
@@ -89,13 +89,37 @@ def get_watchlist() -> dict:
 
 
 @app.get(f"{settings.api_prefix}/market/quote/{{symbol}}")
-def get_quote(symbol: str) -> dict:
+def get_quote(symbol: str, asset_class: str = "AUTO") -> dict:
     try:
-        return get_equity_quote(symbol)
+        return get_unified_quote(symbol, asset_class=asset_class)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to fetch quote: {exc}") from exc
+
+
+@app.get(f"{settings.api_prefix}/market/crypto/quote/{{symbol}}")
+def get_crypto_quote(symbol: str) -> dict:
+    try:
+        return get_crypto_perp_quote(symbol)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch crypto quote: {exc}") from exc
+
+
+@app.get(f"{settings.api_prefix}/market/quotes/batch")
+def get_batch_quotes(symbols: str) -> dict:
+    """Fetch live quotes for a comma-separated list of US equities & crypto perps."""
+    items = [s.strip().upper() for s in symbols.split(",") if s.strip()][:25]
+    quotes: dict[str, dict] = {}
+    errors: dict[str, str] = {}
+    for sym in items:
+        try:
+            quotes[sym] = get_unified_quote(sym)
+        except Exception as exc:
+            errors[sym] = str(exc)
+    return {"quotes": quotes, "errors": errors}
 
 
 @app.get(f"{settings.api_prefix}/strategies")

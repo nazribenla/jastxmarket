@@ -25,6 +25,7 @@ import {
   ExecutionVenue,
   FundingMode,
   LedgerEntry,
+  LiveQuote,
   OmsAccount,
   OrderRecord,
   OrderSide,
@@ -105,6 +106,10 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
   const [leverage, setLeverage] = useState(1);
   const [isAiOrder, setIsAiOrder] = useState(false);
 
+  // Live Market Quotes state (selected symbol + all open positions)
+  const [liveQuotes, setLiveQuotes] = useState<Record<string, LiveQuote>>({});
+  const [quoteLoading, setQuoteLoading] = useState(false);
+
   // AI Policy form state
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiMaxSingle, setAiMaxSingle] = useState("5000");
@@ -175,6 +180,43 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
   useEffect(() => {
     bootstrapUser(userId);
   }, [bootstrapUser, userId]);
+
+  const refreshLiveQuotes = useCallback(
+    async (syncRefInput = false) => {
+      const symSet = new Set<string>([symbol.trim().toUpperCase()]);
+      positions.forEach((p) => symSet.add(p.symbol.trim().toUpperCase()));
+      const syms = Array.from(symSet).filter(Boolean);
+      if (syms.length === 0) return;
+
+      setQuoteLoading(true);
+      try {
+        const batch = await omsApi.getBatchQuotes(syms);
+        if (Object.keys(batch).length > 0) {
+          setLiveQuotes((prev) => ({ ...prev, ...batch }));
+          const currentQ = batch[symbol.trim().toUpperCase()];
+          if (currentQ && currentQ.price > 0) {
+            setRefPrice(String(currentQ.price));
+            if (syncRefInput) {
+              setLimitPrice(String(currentQ.price));
+            }
+          }
+        }
+      } finally {
+        setQuoteLoading(false);
+      }
+    },
+    [symbol, positions]
+  );
+
+  useEffect(() => {
+    refreshLiveQuotes(true);
+    const timer = setInterval(() => {
+      refreshLiveQuotes(false);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [refreshLiveQuotes]);
+
+  const activeQuote = liveQuotes[symbol.trim().toUpperCase()] || null;
 
   const handleSelectFundingMode = async (mode: FundingMode) => {
     setFundingTab(mode);
@@ -388,7 +430,8 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
   };
 
   const handleClosePosition = async (pos: PositionRecord) => {
-    const closePx = pos.avg_entry_price * 1.02;
+    const liveQ = liveQuotes[pos.symbol.trim().toUpperCase()];
+    const closePx = liveQ && liveQ.price > 0 ? liveQ.price : pos.avg_entry_price;
     setLoading(true);
     try {
       await omsApi.closePosition({
@@ -398,7 +441,10 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
         reference_price: Number(closePx.toFixed(4)),
       });
       await refreshAccountDetails(pos.account_id);
-      flash("ok", `Closed ${pos.symbol} (${pos.venue}) @ $${closePx.toFixed(2)}`);
+      flash(
+        "ok",
+        `Closed ${pos.symbol} (${pos.venue}) @ live market $${closePx.toFixed(2)} (${liveQ ? liveQ.source : "entry fallback"})`
+      );
     } catch (err) {
       flash("err", err instanceof Error ? err.message : "Close position failed.");
     } finally {
@@ -905,6 +951,50 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
               </div>
             </div>
 
+            {/* Live Market Quote Strip */}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/90 bg-slate-950/90 px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono font-bold text-white">{symbol}</span>
+                {activeQuote ? (
+                  <>
+                    <span className="font-mono text-sm font-bold tabular-nums text-emerald-300">
+                      ${activeQuote.price.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+                    </span>
+                    <span
+                      className={`font-mono text-xs font-semibold tabular-nums ${
+                        activeQuote.change_pct >= 0 ? "text-emerald-400" : "text-rose-400"
+                      }`}
+                    >
+                      {activeQuote.change_pct >= 0 ? "+" : ""}
+                      {activeQuote.change_pct.toFixed(2)}%
+                    </span>
+                    <span className="hidden font-mono text-[11px] text-slate-400 sm:inline">
+                      H: ${activeQuote.high.toLocaleString()} · L: ${activeQuote.low.toLocaleString()}
+                    </span>
+                  </>
+                ) : (
+                  <span className="font-mono text-[11px] text-slate-400">
+                    {quoteLoading ? "Fetching live market quote..." : "Quote unavailable (using manual ref price)"}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {activeQuote && (
+                  <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-300">
+                    LIVE · {activeQuote.source}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => refreshLiveQuotes(false)}
+                  className="text-[11px] text-slate-400 hover:text-white"
+                  title="Refresh live quote"
+                >
+                  <RefreshCw className={`h-3 w-3 ${quoteLoading ? "animate-spin" : ""}`} />
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
                 <label className="text-[10px] uppercase text-slate-400">Symbol</label>
@@ -1107,36 +1197,57 @@ export default function OmsTradeConsole({ defaultSymbol = "AAPL" }: { defaultSym
                         <th>Side</th>
                         <th>Qty</th>
                         <th>Avg Entry</th>
+                        <th>Mark Price</th>
+                        <th>Unrealized PnL</th>
                         <th>Margin</th>
                         <th className="text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 tabular-nums">
-                      {positions.map((pos) => (
-                        <tr key={pos.position_id} className="hover:bg-slate-900/50">
-                          <td className="py-2 font-bold text-white">{pos.symbol}</td>
-                          <td className="text-slate-300">{pos.venue}</td>
-                          <td
-                            className={
-                              pos.side === "LONG" ? "font-bold text-emerald-400" : "font-bold text-rose-400"
-                            }
-                          >
-                            {pos.side} {pos.leverage}x
-                          </td>
-                          <td className="text-slate-200">{pos.quantity}</td>
-                          <td className="text-slate-200">${pos.avg_entry_price.toFixed(2)}</td>
-                          <td className="text-amber-300">${pos.margin_used.toFixed(2)}</td>
-                          <td className="text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleClosePosition(pos)}
-                              className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                      {positions.map((pos) => {
+                        const liveQ = liveQuotes[pos.symbol.trim().toUpperCase()];
+                        const markPx = liveQ && liveQ.price > 0 ? liveQ.price : pos.avg_entry_price;
+                        const dir = pos.side === "LONG" ? 1 : -1;
+                        const uPnl = (markPx - pos.avg_entry_price) * pos.quantity * dir;
+                        const uPnlPct =
+                          pos.margin_used > 0 ? (uPnl / pos.margin_used) * 100 : 0;
+                        return (
+                          <tr key={pos.position_id} className="hover:bg-slate-900/50">
+                            <td className="py-2 font-bold text-white">{pos.symbol}</td>
+                            <td className="text-slate-300">{pos.venue}</td>
+                            <td
+                              className={
+                                pos.side === "LONG"
+                                  ? "font-bold text-emerald-400"
+                                  : "font-bold text-rose-400"
+                              }
                             >
-                              Close (+2% Sim)
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                              {pos.side} {pos.leverage}x
+                            </td>
+                            <td className="text-slate-200">{pos.quantity}</td>
+                            <td className="text-slate-200">${pos.avg_entry_price.toFixed(2)}</td>
+                            <td className="text-cyan-300">${markPx.toFixed(2)}</td>
+                            <td
+                              className={
+                                uPnl >= 0 ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"
+                              }
+                            >
+                              {uPnl >= 0 ? "+" : ""}${uPnl.toFixed(2)} ({uPnlPct >= 0 ? "+" : ""}
+                              {uPnlPct.toFixed(1)}%)
+                            </td>
+                            <td className="text-amber-300">${pos.margin_used.toFixed(2)}</td>
+                            <td className="text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleClosePosition(pos)}
+                                className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                              >
+                                Close Market
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 )}

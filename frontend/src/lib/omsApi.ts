@@ -129,6 +129,18 @@ export interface WalletChallenge {
   delegation_expires_at: string;
 }
 
+export interface LiveQuote {
+  symbol: string;
+  asset_class?: AssetClass;
+  price: number;
+  change: number;
+  change_pct: number;
+  high: number;
+  low: number;
+  prev_close: number;
+  source: string;
+}
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${OMS_BASE}${path}`, {
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
@@ -142,6 +154,29 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const omsApi = {
+  getLiveQuote: async (symbol: string, assetClass: AssetClass | "AUTO" = "AUTO"): Promise<LiveQuote> => {
+    const res = await fetch(
+      `${API_BASE}/market/quote/${encodeURIComponent(symbol)}?asset_class=${encodeURIComponent(assetClass)}`
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.detail || `Quote fetch failed (${res.status})`);
+    }
+    return data as LiveQuote;
+  },
+
+  getBatchQuotes: async (symbols: string[]): Promise<Record<string, LiveQuote>> => {
+    if (symbols.length === 0) return {};
+    const res = await fetch(
+      `${API_BASE}/market/quotes/batch?symbols=${encodeURIComponent(symbols.join(","))}`
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {};
+    }
+    return (data.quotes || {}) as Record<string, LiveQuote>;
+  },
+
   listBridges: () => requestJson<{ paper_mode: boolean; bridges: BridgeStatus[] }>("/bridges"),
 
   createOrGetCustodyAccount: (user_id: string, currency = "USD") =>

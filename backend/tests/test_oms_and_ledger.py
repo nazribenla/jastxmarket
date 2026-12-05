@@ -397,3 +397,14 @@ def test_onchain_deposit_hmac_webhook_and_idempotency(client: TestClient) -> Non
     )
     assert dup_wh.status_code == 200
     assert dup_wh.json()["account"]["available_balance"] == pytest.approx(2_500.0, abs=1e-4)
+
+
+def test_crypto_perp_symbol_normalization() -> None:
+    from jastx.data.quotes import is_crypto_perp_symbol, normalize_crypto_perp_pair
+
+    assert is_crypto_perp_symbol("BTCUSDT-PERP") is True
+    assert is_crypto_perp_symbol("ETHUSDT") is True
+    assert is_crypto_perp_symbol("AAPL") is False
+    assert normalize_crypto_perp_pair("BTCUSDT-PERP") == ("BTCUSDT", "BTC-USDT-SWAP")
+    assert normalize_crypto_perp_pair("ETH-USDT-SWAP") == ("ETHUSDT", "ETH-USDT-SWAP")
+    assert normalize_crypto_perp_pair("SOL") == ("SOLUSDT", "SOL-USDT-SWAP")
