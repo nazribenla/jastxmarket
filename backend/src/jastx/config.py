@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     app_version: str = "0.4.0"
     api_prefix: str = "/api/v1"
     data_cache_dir: Path = Path(__file__).resolve().parents[2] / "data_cache"
+    ledger_db_path: Path = Path(__file__).resolve().parents[2] / "data_cache" / "jastx_ledger.db"
+    oms_paper_mode: bool = True
+    oms_max_single_order_usd: float = 50_000.0
+    deposit_webhook_secret: str = "jastx-dev-webhook-secret-change-in-prod"
+    wallet_challenge_ttl_seconds: int = 300
     finnhub_api_keys: str = ""  # Comma-separated Finnhub free keys for round-robin rotation
     quote_cache_ttl_seconds: int = 60
     openai_api_key: str = ""

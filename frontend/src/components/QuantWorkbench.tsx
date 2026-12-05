@@ -19,6 +19,7 @@ import {
   Sparkles,
   TrendingDown,
   TrendingUp,
+  Wallet,
   Zap,
 } from "lucide-react";
 import {
@@ -33,6 +34,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import OmsTradeConsole from "./OmsTradeConsole";
 import PineLabPanel from "./PineLabPanel";
 import TradingViewChart from "./TradingViewChart";
 
@@ -46,7 +48,7 @@ type StrategyId =
   | "supertrend"
   | "donchian_turtle"
   | "bollinger_breakout";
-type TabMode = "ai_desk" | "pine_lab" | "backtest" | "portfolio";
+type TabMode = "ai_desk" | "trade_oms" | "pine_lab" | "backtest" | "portfolio";
 
 interface ScreenerSignal {
   symbol: string;
@@ -500,6 +502,18 @@ export default function QuantWorkbench() {
             >
               <Bot className="h-3.5 w-3.5" />
               AI Quant Desk
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("trade_oms")}
+              className={`flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-semibold transition ${
+                tab === "trade_oms"
+                  ? "bg-gradient-to-r from-amber-500/25 to-emerald-500/20 text-amber-200 ring-1 ring-amber-500/40"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              Live OMS &amp; Funding
             </button>
             <button
               type="button"
@@ -1023,6 +1037,7 @@ export default function QuantWorkbench() {
         )}
 
         {/* TAB 2: PINE LAB (TRADINGVIEW -> NAUTILUSTRADER) */}
+        {tab === "trade_oms" && <OmsTradeConsole defaultSymbol={symbol} />}
         {tab === "pine_lab" && <PineLabPanel defaultSymbol={symbol} dataSource={dataSource} />}
 
         {/* TAB 2: BACKTEST & GRID OPTIMIZER */}

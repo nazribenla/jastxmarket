@@ -12,6 +12,7 @@ from jastx.ai.analyst import analyze_backtest_result
 from jastx.ai.pine_transpiler import transpile_pine_to_nautilus
 from jastx.ai.quant_desk import run_multi_agent_desk, scan_market_signals
 from jastx.ai.regime import get_market_regime
+from jastx.api.oms_router import create_oms_router
 from jastx.api.schemas import (
     AiAnalyzeRequest,
     AiAnalyzeResponse,
@@ -48,6 +49,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(create_oms_router())
 
 
 @app.get(f"{settings.api_prefix}/health")

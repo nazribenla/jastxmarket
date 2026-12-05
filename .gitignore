@@ -9,6 +9,7 @@ venv/
 dist/
 build/
 backend/data_cache/*.parquet
+backend/data_cache/*.db*
 backend/data_cache/arcticdb/
 
 # Node / Next.js
