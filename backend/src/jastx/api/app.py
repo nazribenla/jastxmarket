@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import arcticdb
 import nautilus_trader
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from jastx import __version__
 from jastx.ai.analyst import analyze_backtest_result
+from jastx.ai.quant_desk import run_multi_agent_desk, scan_market_signals
+from jastx.ai.regime import get_market_regime
 from jastx.api.schemas import (
     AiAnalyzeRequest,
     AiAnalyzeResponse,
+    AiDeskRequest,
     BacktestRunRequest,
     BacktestRunResponse,
     OptimizeRequest,
@@ -52,6 +56,8 @@ def health_check() -> dict:
         "version": __version__,
         "engine": "NautilusTrader",
         "engine_version": nautilus_trader.__version__,
+        "storage": "Man Group ArcticDB",
+        "storage_version": arcticdb.__version__,
     }
 
 
@@ -138,3 +144,30 @@ def execute_ai_analysis(payload: AiAnalyzeRequest) -> dict:
         strategy_id=payload.strategy_id,
         metrics=payload.metrics,
     )
+
+
+@app.get(f"{settings.api_prefix}/ai/regime")
+def market_regime(data_source: str = "yahoo") -> dict:
+    return get_market_regime(use_live=(data_source == "yahoo"))
+
+
+@app.get(f"{settings.api_prefix}/ai/screener")
+def market_screener(data_source: str = "yahoo") -> dict:
+    return scan_market_signals(data_source=data_source)
+
+
+@app.post(f"{settings.api_prefix}/ai/desk")
+def execute_ai_desk(payload: AiDeskRequest) -> dict:
+    try:
+        return run_multi_agent_desk(
+            symbol=payload.symbol,
+            prompt=payload.prompt,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            initial_capital=payload.initial_capital,
+            data_source=payload.data_source,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"AI Quant Desk failed: {exc}") from exc

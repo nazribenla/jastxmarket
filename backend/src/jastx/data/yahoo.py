@@ -18,6 +18,7 @@ from nautilus_trader.model.objects import Price, Quantity
 from nautilus_trader.persistence.wranglers import BarDataWrangler
 
 from jastx.config import settings
+from jastx.data.arctic_store import read_ohlcv_from_arctic, write_ohlcv_to_arctic
 
 DEFAULT_VENUE = "XNAS"
 
@@ -40,20 +41,20 @@ def _cache_path(symbol: str, start: str, end: str) -> Path:
     return settings.data_cache_dir / f"{safe_sym}_{start}_{end}_1d.parquet"
 
 
-def fetch_equity_ohlcv(
+def fetch_equity_ohlcv_with_meta(
     symbol: str,
     start: str,
     end: str,
     use_cache: bool = True,
-) -> pd.DataFrame:
-    """Fetch daily OHLCV bars for a US stock/ETF via Yahoo Finance with local Parquet caching."""
+) -> tuple[pd.DataFrame, dict]:
+    """Fetch daily OHLCV bars backed by Man Group ArcticDB versioned storage."""
     symbol = symbol.strip().upper()
-    cache_file = _cache_path(symbol, start, end)
+    arctic_key = f"{symbol}_{start}_{end}_1d"
 
-    if use_cache and cache_file.exists():
-        df = pd.read_parquet(cache_file)
-        if not df.empty:
-            return df
+    if use_cache:
+        cached_df, meta = read_ohlcv_from_arctic(arctic_key)
+        if cached_df is not None and not cached_df.empty:
+            return cached_df, meta
 
     raw = yf.download(
         symbol,
@@ -93,10 +94,18 @@ def fetch_equity_ohlcv(
         df[col] = df[col].astype(float)
     df["volume"] = df["volume"].fillna(0).astype(float).clip(lower=0.0)
 
-    if use_cache:
-        cache_file.parent.mkdir(parents=True, exist_ok=True)
-        df.to_parquet(cache_file)
+    meta = write_ohlcv_to_arctic(arctic_key, df) if use_cache else {"engine": "Memory", "hit": False, "latency_ms": 0.0}
+    return df, meta
 
+
+def fetch_equity_ohlcv(
+    symbol: str,
+    start: str,
+    end: str,
+    use_cache: bool = True,
+) -> pd.DataFrame:
+    """Fetch daily OHLCV bars for a US stock/ETF backed by ArcticDB."""
+    df, _ = fetch_equity_ohlcv_with_meta(symbol=symbol, start=start, end=end, use_cache=use_cache)
     return df
 
 

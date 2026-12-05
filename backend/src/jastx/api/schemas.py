@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 class BacktestRunRequest(BaseModel):
     symbol: str = Field(default="AAPL", min_length=1, max_length=12, description="US equity or ETF ticker")
-    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum"] = Field(default="ema_cross")
+    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum", "rsi2_connors"] = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
@@ -28,6 +28,12 @@ class BacktestMetrics(BaseModel):
     win_rate_pct: float
     total_orders: int
     closed_positions: int
+    var_95_pct: float = 0.0
+    cvar_95_pct: float = 0.0
+    sortino_ratio: float = 0.0
+    calmar_ratio: float = 0.0
+    annual_volatility_pct: float = 0.0
+    kelly_fraction_pct: float = 0.0
 
 
 class EquityPoint(BaseModel):
@@ -46,6 +52,22 @@ class TradeRecord(BaseModel):
     status: str
 
 
+class MonthlyReturnCell(BaseModel):
+    year: int
+    month: int
+    label: str
+    return_pct: float
+
+
+class AiDeskRequest(BaseModel):
+    symbol: str = Field(default="NVDA", min_length=1, max_length=12)
+    prompt: str = Field(default="Design a risk-aware trend pullback strategy", max_length=500)
+    start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
+    data_source: Literal["yahoo", "synthetic"] = Field(default="yahoo")
+
+
 class BacktestRunResponse(BaseModel):
     engine: str
     symbol: str
@@ -54,14 +76,16 @@ class BacktestRunResponse(BaseModel):
     start_date: str
     end_date: str
     bars_processed: int
+    telemetry: dict[str, Any] = Field(default_factory=dict)
     metrics: BacktestMetrics
+    monthly_returns: list[MonthlyReturnCell] = Field(default_factory=list)
     equity_curve: list[EquityPoint]
     trades: list[TradeRecord]
 
 
 class OptimizeRequest(BaseModel):
     symbol: str = Field(default="AAPL", min_length=1, max_length=12)
-    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum"] = Field(default="ema_cross")
+    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum", "rsi2_connors"] = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)
@@ -91,7 +115,7 @@ class OptimizeResponse(BaseModel):
 
 class PortfolioBacktestRequest(BaseModel):
     symbols: list[str] = Field(default=["AAPL", "NVDA", "MSFT", "SPY"], min_length=2, max_length=10)
-    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum"] = Field(default="ema_cross")
+    strategy_id: Literal["ema_cross", "rsi_reversion", "macd_momentum", "rsi2_connors"] = Field(default="ema_cross")
     start_date: str = Field(default="2024-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     initial_capital: float = Field(default=100_000.0, gt=0, le=100_000_000)

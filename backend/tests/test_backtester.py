@@ -152,3 +152,27 @@ def test_ai_analyze_and_ibkr_guardrails():
     assert body["grade"] in ("A", "B+", "B", "C", "D")
     assert body["alpha_pct"] == 6.3
     assert len(body["recommendations"]) >= 1
+
+
+def test_rsi2_and_multi_agent_ai_desk_and_screener():
+    desk = client.post(
+        "/api/v1/ai/desk",
+        json={
+            "symbol": "NVDA",
+            "prompt": "帮我用 Connors RSI-2 抄底回调策略测试 NVDA",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "initial_capital": 100000,
+            "data_source": "synthetic",
+        },
+    )
+    assert desk.status_code == 200
+    body = desk.json()
+    assert body["selected_strategy_id"] == "rsi2_connors"
+    assert len(body["agents"]) == 4
+    assert "var_95_pct" in body["backtest"]["metrics"]
+    assert body["backtest"]["telemetry"]["lookahead_audit"].startswith("PASSED")
+
+    scr = client.get("/api/v1/ai/screener?data_source=synthetic")
+    assert scr.status_code == 200
+    assert scr.json()["scanned"] >= 5

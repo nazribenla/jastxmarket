@@ -2,14 +2,15 @@
 
 [![CI](https://github.com/nazribenla/jastxmarket/actions/workflows/ci.yml/badge.svg)](https://github.com/nazribenla/jastxmarket/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Engine: NautilusTrader](https://img.shields.io/badge/Engine-NautilusTrader-0ea5e9.svg)](https://github.com/nautechsystems/nautilus_trader)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](https://www.python.org/)
-[![Next.js 15](https://img.shields.io/badge/Frontend-Next.js%2015-000000.svg)](https://nextjs.org/)
+[![Engine: NautilusTrader](https://img.shields.io/badge/Engine-NautilusTrader%20Rust-0ea5e9.svg)](https://github.com/nautechsystems/nautilus_trader)
+[![Storage: Man Group ArcticDB](https://img.shields.io/badge/Storage-Man%20Group%20ArcticDB-8b5cf6.svg)](https://github.com/man-group/ArcticDB)
 [![Website](https://img.shields.io/badge/Website-jastxmarket.com-10b981.svg)](https://www.jastxmarket.com/)
 
-**JASTX Market** is an open-source, full-stack **quantitative & algorithmic stock trading platform** built on top of the Rust-native **[NautilusTrader](https://github.com/nautechsystems/nautilus_trader)** event-driven trading engine.
-
-Designed for **US equities (NYSE / NASDAQ), ETFs, and multi-asset quantitative research**, JASTX Market bridges the gap between institutional-grade execution engines and modern web-based strategy development — giving quants and developers a ready-to-run **Web Dashboard**, **automated US market data pipeline**, **interactive backtesting analytics**, and a clear path to **paper & live execution**.
+**JASTX Market v0.2** is an open-source, Wall Street-grade **AI Risk-Aware Quantitative Stock Trading Terminal** combining:
+- **[NautilusTrader](https://github.com/nautechsystems/nautilus_trader)** (Rust-native deterministic event-driven trading engine)
+- **[Man Group ArcticDB](https://github.com/man-group/ArcticDB)** (institutional versioned financial DataFrame database)
+- **4-Agent AI Investment Committee** (Macro VIX Regime Sentinel · Technical RSI-2 Scanner · GS-Style Risk Officer · Natural-Language AI Strategy Architect)
+- **Bloomberg-Style Dark Neon Quant Cockpit** (Live US Ticker Radar · TradingView Real-Time Charts · Monthly Returns Heatmap · VaR/CVaR/Kelly Risk Matrix)
 
 > Official Website: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
 
@@ -23,9 +24,12 @@ While **NautilusTrader** delivers deterministic, nanosecond-grade Rust/Python ba
 - **US Equities & ETF Data Pipeline**: One-click Yahoo Finance ingestion (`AAPL`, `NVDA`, `MSFT`, `SPY`, `QQQ`, etc.) with local **Apache Parquet** caching and automatic conversion to Nautilus `Equity` instruments & `Bar` streams.
 - **Modern Dark Financial Web UI**: Next.js 15 + Tailwind CSS + Recharts workbench featuring interactive **Equity Curve vs. Buy & Hold**, **Underwater Drawdown**, **KPI Scorecards** (CAGR, Sharpe Ratio, Max Drawdown, Win Rate), and **Order Fills Ledger**.
 - **Built-In Nautilus Strategies**:
+  - `Connors RSI-2 + EMA Trend Filter` (`Rsi2ConnorsStrategy` — Wall Street high-win-rate pullback)
   - `EMA Trend Crossover` (`EmaCrossStrategy`)
   - `RSI Mean Reversion` (`RsiReversionStrategy`)
   - `MACD Momentum Crossover` (`MacdMomentumStrategy`)
+- **4-Agent AI Quant Desk & VIX Macro Regime**: Live `^VIX` + `SPY EMA200` macro regime engine (`RISK_ON` / `CAUTIOUS` / `RISK_OFF`) with dynamic cash floor, US Signal Screener radar, and natural-language strategy execution.
+- **Goldman-Style Institutional Risk Matrix**: 1D VaR (95%), CVaR / Expected Shortfall, Sortino Ratio, Calmar Ratio, Annualized Volatility, Half-Kelly Sizing, Monthly Returns Heatmap, and strict Look-Ahead Bias Audit telemetry.
 - **Live Market Quotes & TradingView Charts**: Embedded **TradingView** real-time US equity charts paired with a **Finnhub** multi-key round-robin quote adapter (with zero-config automatic fallback to Yahoo Finance).
 - **Multi-Asset Portfolio Backtesting**: Simulate equal-weight US equity/ETF baskets (`AAPL`, `NVDA`, `MSFT`, `SPY`, etc.) with aggregated equity curves, portfolio Sharpe/Drawdown, and per-asset PnL attribution.
 - **One-Click Grid Optimization**: Fast in-memory parameter grid search ranked by Sharpe Ratio, Total Return, or CAGR with one-click *Apply & Run*.
