@@ -1,0 +1,68 @@
+"""FastAPI application entrypoint for JASTX Market."""
+
+from __future__ import annotations
+
+import nautilus_trader
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from jastx import __version__
+from jastx.api.schemas import BacktestRunRequest, BacktestRunResponse
+from jastx.config import settings
+from jastx.data.yahoo import POPULAR_US_SYMBOLS
+from jastx.engine.backtester import STRATEGY_CATALOG, BacktestRequestParams, run_backtest
+
+app = FastAPI(
+    title=settings.app_name,
+    version=__version__,
+    description="Open-source quantitative & algorithmic stock trading API powered by NautilusTrader.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get(f"{settings.api_prefix}/health")
+def health_check() -> dict:
+    return {
+        "status": "ok",
+        "service": settings.app_name,
+        "version": __version__,
+        "engine": "NautilusTrader",
+        "engine_version": nautilus_trader.__version__,
+    }
+
+
+@app.get(f"{settings.api_prefix}/market/watchlist")
+def get_watchlist() -> dict:
+    return {"symbols": POPULAR_US_SYMBOLS}
+
+
+@app.get(f"{settings.api_prefix}/strategies")
+def list_strategies() -> dict:
+    return {"strategies": STRATEGY_CATALOG}
+
+
+@app.post(f"{settings.api_prefix}/backtest/run", response_model=BacktestRunResponse)
+def execute_backtest(payload: BacktestRunRequest) -> dict:
+    try:
+        return run_backtest(
+            BacktestRequestParams(
+                symbol=payload.symbol,
+                strategy_id=payload.strategy_id,
+                start_date=payload.start_date,
+                end_date=payload.end_date,
+                initial_capital=payload.initial_capital,
+                params=payload.params,
+                data_source=payload.data_source,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Backtest execution failed: {exc}") from exc

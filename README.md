@@ -1,2 +1,129 @@
-# jastxmarket
-JASTX Market — Open-source quantitative &amp; algorithmic stock trading platform powered by NautilusTrader. Built for US equities, ETFs &amp; multi-asset backtesting, analytics, and live execution.
+# JASTX Market — Open-Source Quantitative Stock Trading Platform
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
+[![Engine: NautilusTrader](https://img.shields.io/badge/Engine-NautilusTrader-0ea5e9.svg)](https://github.com/nautechsystems/nautilus_trader)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](https://www.python.org/)
+[![Next.js 15](https://img.shields.io/badge/Frontend-Next.js%2015-000000.svg)](https://nextjs.org/)
+[![Website](https://img.shields.io/badge/Website-jastxmarket.com-10b981.svg)](https://www.jastxmarket.com/)
+
+**JASTX Market** is an open-source, full-stack **quantitative & algorithmic stock trading platform** built on top of the Rust-native **[NautilusTrader](https://github.com/nautechsystems/nautilus_trader)** event-driven trading engine.
+
+Designed for **US equities (NYSE / NASDAQ), ETFs, and multi-asset quantitative research**, JASTX Market bridges the gap between institutional-grade execution engines and modern web-based strategy development — giving quants and developers a ready-to-run **Web Dashboard**, **automated US market data pipeline**, **interactive backtesting analytics**, and a clear path to **paper & live execution**.
+
+> Official Website: **[https://www.jastxmarket.com/](https://www.jastxmarket.com/)**
+
+---
+
+## Why JASTX Market?
+
+While **NautilusTrader** delivers deterministic, nanosecond-grade Rust/Python backtest-to-live parity, setting up equity data pipelines, strategy parameter tuning, and visual performance dashboards still requires heavy boilerplate. **JASTX Market** solves this out of the box:
+
+- **Rust-Native Event-Driven Core**: Powered by `nautilus_trader` for realistic order fills, portfolio accounting, and zero look-ahead bias.
+- **US Equities & ETF Data Pipeline**: One-click Yahoo Finance ingestion (`AAPL`, `NVDA`, `MSFT`, `SPY`, `QQQ`, etc.) with local **Apache Parquet** caching and automatic conversion to Nautilus `Equity` instruments & `Bar` streams.
+- **Modern Dark Financial Web UI**: Next.js 15 + Tailwind CSS + Recharts workbench featuring interactive **Equity Curve vs. Buy & Hold**, **Underwater Drawdown**, **KPI Scorecards** (CAGR, Sharpe Ratio, Max Drawdown, Win Rate), and **Order Fills Ledger**.
+- **Built-In Nautilus Strategies**:
+  - `EMA Trend Crossover` (`EmaCrossStrategy`)
+  - `RSI Mean Reversion` (`RsiReversionStrategy`)
+- **MIT Licensed & Extensible**: Clean decoupled architecture ready for Interactive Brokers (IBKR), custom factor pipelines, and AI strategy copilots.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Next.js Web Workbench<br/>(Strategy Config · Charts · Orders)"] -->|REST API| API["FastAPI Server<br/>(/api/v1/backtest/run)"]
+    API --> Engine["NautilusTrader BacktestEngine<br/>(Rust Core · OMS · Portfolio)"]
+    Data["US Equity Data Pipeline<br/>(Yahoo Finance -> Parquet Cache)"] --> Engine
+    Strat["Strategy Modules<br/>(EMA Cross · RSI Reversion · Custom)"] --> Engine
+```
+
+```text
+jastxmarket/
+├── backend/                     # Python 3.11 + NautilusTrader + FastAPI
+│   ├── pyproject.toml
+│   ├── src/jastx/
+│   │   ├── api/                 # FastAPI routes & Pydantic schemas
+│   │   ├── data/                # Yahoo Finance -> Parquet -> Nautilus Bar adapter
+│   │   ├── engine/              # NautilusTrader BacktestEngine orchestrator & metrics
+│   │   └── strategies/          # Event-driven NautilusTrader strategies
+│   └── tests/                   # Pytest unit & API test suite
+├── frontend/                    # Next.js 15 + React 19 + Tailwind CSS + Recharts
+│   └── src/components/QuantWorkbench.tsx
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+```
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Python 3.11+** & **[uv](https://docs.astral.sh/uv/)** (recommended) or `pip`
+- **Node.js 20+** & `npm`
+
+### 1. Start the Backend (NautilusTrader + FastAPI)
+
+```bash
+cd backend
+uv venv --python 3.11
+uv pip install -e ".[dev]"
+
+# Run the API server on http://localhost:8000
+.venv/Scripts/uvicorn jastx.api.app:app --reload --port 8000
+# macOS / Linux:
+# .venv/bin/uvicorn jastx.api.app:app --reload --port 8000
+```
+
+Run backend tests:
+
+```bash
+cd backend
+.venv/Scripts/pytest -v
+```
+
+### 2. Start the Web Workbench (Next.js)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open **[http://localhost:3000](http://localhost:3000)** in your browser, pick a US stock or ETF (`AAPL`, `NVDA`, `SPY`, `QQQ`), configure strategy parameters, and click **Run Backtest**.
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Health check & NautilusTrader engine version |
+| `GET` | `/api/v1/market/watchlist` | Popular US equities & ETFs watchlist |
+| `GET` | `/api/v1/strategies` | Available strategies and parameter schemas |
+| `POST` | `/api/v1/backtest/run` | Execute an event-driven NautilusTrader backtest |
+
+---
+
+## Roadmap
+
+- [x] **Phase 1 (MVP)**: NautilusTrader engine wrapper, Yahoo Finance Parquet cache, EMA & RSI strategies, FastAPI + Next.js interactive backtesting workbench.
+- [ ] **Phase 2 (Data & Multi-Asset)**: Polygon.io / Databento / Interactive Brokers historical & real-time feeds, intraday minute bars, multi-symbol portfolio backtesting.
+- [ ] **Phase 3 (Paper & Live Execution)**: Live trading runner with Interactive Brokers (IBKR) adapter, real-time WebSocket order book & position monitoring, risk guardrails.
+- [ ] **Phase 4 (AI Quant Copilot)**: LLM-assisted strategy generation, walk-forward optimization, and automated backtest attribution reports.
+
+---
+
+## Contributing
+
+Contributions, issues, and feature requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## Disclaimer
+
+This software is provided for educational, research, and quantitative engineering purposes only and does not constitute financial or investment advice. Algorithmic trading carries substantial risk of loss.
+
+## License
+
+Released under the [MIT License](LICENSE). Built with [NautilusTrader](https://github.com/nautechsystems/nautilus_trader).

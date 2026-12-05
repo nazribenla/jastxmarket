@@ -1,0 +1,69 @@
+"""Unit and API tests for JASTX Market NautilusTrader backend."""
+
+from fastapi.testclient import TestClient
+
+from jastx.api.app import app
+from jastx.engine.backtester import BacktestRequestParams, run_backtest
+
+client = TestClient(app)
+
+
+def test_health_endpoint():
+    res = client.get("/api/v1/health")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "ok"
+    assert body["engine"] == "NautilusTrader"
+
+
+def test_strategies_and_watchlist():
+    res_s = client.get("/api/v1/strategies")
+    assert res_s.status_code == 200
+    ids = [s["id"] for s in res_s.json()["strategies"]]
+    assert "ema_cross" in ids
+    assert "rsi_reversion" in ids
+
+    res_w = client.get("/api/v1/market/watchlist")
+    assert res_w.status_code == 200
+    symbols = [item["symbol"] for item in res_w.json()["symbols"]]
+    assert "AAPL" in symbols
+    assert "SPY" in symbols
+
+
+def test_ema_cross_backtest_synthetic():
+    result = run_backtest(
+        BacktestRequestParams(
+            symbol="AAPL",
+            strategy_id="ema_cross",
+            start_date="2024-01-01",
+            end_date="2024-12-31",
+            initial_capital=100_000.0,
+            params={"fast_ema_period": 8, "slow_ema_period": 21},
+            data_source="synthetic",
+        )
+    )
+    assert result["engine"] == "NautilusTrader"
+    assert result["bars_processed"] > 200
+    assert len(result["equity_curve"]) > 200
+    assert result["metrics"]["total_orders"] > 0
+    assert result["metrics"]["final_equity"] > 0
+
+
+def test_rsi_reversion_api_synthetic():
+    res = client.post(
+        "/api/v1/backtest/run",
+        json={
+            "symbol": "SPY",
+            "strategy_id": "rsi_reversion",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "initial_capital": 50000,
+            "params": {"rsi_period": 14, "oversold": 40, "overbought": 60},
+            "data_source": "synthetic",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["symbol"] == "SPY"
+    assert body["metrics"]["initial_capital"] == 50000.0
+    assert len(body["equity_curve"]) > 200

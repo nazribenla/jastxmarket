@@ -1,0 +1,607 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Activity,
+  BarChart3,
+  ExternalLink,
+  Play,
+  ShieldCheck,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000/api/v1";
+
+interface StrategyParam {
+  name: string;
+  label: string;
+  type: "integer" | "number";
+  default: number;
+  min: number;
+  max: number;
+}
+
+interface StrategyMeta {
+  id: "ema_cross" | "rsi_reversion";
+  name: string;
+  description: string;
+  params: StrategyParam[];
+}
+
+interface WatchlistItem {
+  symbol: string;
+  name: string;
+  category: string;
+  venue: string;
+}
+
+interface BacktestMetrics {
+  initial_capital: number;
+  final_equity: number;
+  total_return_pct: number;
+  benchmark_return_pct: number;
+  cagr_pct: number;
+  sharpe_ratio: number;
+  max_drawdown_pct: number;
+  win_rate_pct: number;
+  total_orders: number;
+  closed_positions: number;
+}
+
+interface EquityPoint {
+  date: string;
+  equity: number;
+  benchmark: number;
+  drawdown_pct: number;
+  close: number;
+}
+
+interface TradeRecord {
+  date: string;
+  side: string;
+  quantity: number;
+  price: number;
+  status: string;
+}
+
+interface BacktestResult {
+  engine: string;
+  symbol: string;
+  venue: string;
+  strategy_id: string;
+  start_date: string;
+  end_date: string;
+  bars_processed: number;
+  metrics: BacktestMetrics;
+  equity_curve: EquityPoint[];
+  trades: TradeRecord[];
+}
+
+const DEFAULT_WATCHLIST: WatchlistItem[] = [
+  { symbol: "AAPL", name: "Apple Inc.", category: "US Equity", venue: "XNAS" },
+  { symbol: "NVDA", name: "NVIDIA Corp.", category: "US Equity", venue: "XNAS" },
+  { symbol: "MSFT", name: "Microsoft Corp.", category: "US Equity", venue: "XNAS" },
+  { symbol: "TSLA", name: "Tesla Inc.", category: "US Equity", venue: "XNAS" },
+  { symbol: "SPY", name: "SPDR S&P 500 ETF", category: "ETF", venue: "ARCX" },
+  { symbol: "QQQ", name: "Invesco QQQ Trust", category: "ETF", venue: "XNAS" },
+];
+
+export default function QuantWorkbench() {
+  const [engineStatus, setEngineStatus] = useState<string>("Connecting...");
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>(DEFAULT_WATCHLIST);
+  const [strategies, setStrategies] = useState<StrategyMeta[]>([]);
+
+  const [symbol, setSymbol] = useState<string>("AAPL");
+  const [strategyId, setStrategyId] = useState<"ema_cross" | "rsi_reversion">("ema_cross");
+  const [startDate, setStartDate] = useState<string>("2024-01-01");
+  const [endDate, setEndDate] = useState<string>("2025-12-31");
+  const [initialCapital, setInitialCapital] = useState<number>(100000);
+  const [dataSource, setDataSource] = useState<"yahoo" | "synthetic">("yahoo");
+  const [params, setParams] = useState<Record<string, number>>({
+    fast_ema_period: 10,
+    slow_ema_period: 30,
+    allocation_pct: 0.95,
+  });
+
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<BacktestResult | null>(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/health`)
+      .then((r) => r.json())
+      .then((d) => setEngineStatus(`${d.engine} v${d.engine_version}`))
+      .catch(() => setEngineStatus("Backend Offline"));
+
+    fetch(`${API_BASE}/market/watchlist`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.symbols)) setWatchlist(d.symbols);
+      })
+      .catch(() => {});
+
+    fetch(`${API_BASE}/strategies`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.strategies)) {
+          setStrategies(d.strategies);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const currentStrategy = strategies.find((s) => s.id === strategyId);
+
+  const handleStrategyChange = (nextId: "ema_cross" | "rsi_reversion") => {
+    setStrategyId(nextId);
+    const found = strategies.find((s) => s.id === nextId);
+    if (found) {
+      const defaults: Record<string, number> = {};
+      found.params.forEach((p) => {
+        defaults[p.name] = p.default;
+      });
+      setParams(defaults);
+    } else if (nextId === "rsi_reversion") {
+      setParams({ rsi_period: 14, oversold: 35, overbought: 65, allocation_pct: 0.95 });
+    } else {
+      setParams({ fast_ema_period: 10, slow_ema_period: 30, allocation_pct: 0.95 });
+    }
+  };
+
+  const handleRunBacktest = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/backtest/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          symbol: symbol.trim().toUpperCase(),
+          strategy_id: strategyId,
+          start_date: startDate,
+          end_date: endDate,
+          initial_capital: Number(initialCapital),
+          params,
+          data_source: dataSource,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Backtest request failed");
+      }
+      setResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fmtCurrency = (v: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 2,
+    }).format(v);
+
+  return (
+    <div className="min-h-screen bg-[#090d16] text-slate-100">
+      {/* Top Navigation */}
+      <header className="border-b border-slate-800/80 bg-[#0d1321]/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+              <BarChart3 className="h-5 w-5 text-emerald-400" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-white">
+                JASTX Market <span className="text-emerald-400">Quant</span>
+              </h1>
+              <p className="text-xs text-slate-400">
+                Open-Source US Equities &amp; Multi-Asset Trading Platform
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs">
+            <div className="flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-3 py-1.5">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  engineStatus.includes("Nautilus")
+                    ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                    : "bg-amber-400"
+                }`}
+              />
+              <span className="font-mono text-slate-300">{engineStatus}</span>
+            </div>
+
+            <a
+              href="https://www.jastxmarket.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1 text-slate-400 transition hover:text-emerald-400 sm:flex"
+            >
+              jastxmarket.com <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="https://github.com/nazribenla/jastxmarket"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-white"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-12">
+        {/* Left Control Panel */}
+        <section className="space-y-5 rounded-xl border border-slate-800 bg-[#111827]/80 p-5 lg:col-span-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
+              Backtest Configuration
+            </h2>
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          </div>
+
+          {/* Ticker & Quick Watchlist */}
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-slate-400">US Ticker / ETF</label>
+            <input
+              type="text"
+              value={symbol}
+              onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+              placeholder="e.g. AAPL, NVDA, SPY"
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white outline-none focus:border-emerald-500"
+            />
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {watchlist.slice(0, 8).map((item) => (
+                <button
+                  key={item.symbol}
+                  type="button"
+                  onClick={() => setSymbol(item.symbol)}
+                  className={`rounded-md px-2 py-1 font-mono text-xs transition ${
+                    symbol === item.symbol
+                      ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/50"
+                      : "bg-slate-800/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                  }`}
+                >
+                  {item.symbol}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Strategy Selector */}
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-slate-400">Strategy Engine</label>
+            <select
+              value={strategyId}
+              onChange={(e) =>
+                handleStrategyChange(e.target.value as "ema_cross" | "rsi_reversion")
+              }
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
+            >
+              <option value="ema_cross">EMA Trend Crossover (NautilusTrader)</option>
+              <option value="rsi_reversion">RSI Mean Reversion (NautilusTrader)</option>
+            </select>
+            {currentStrategy && (
+              <p className="text-xs leading-relaxed text-slate-400">
+                {currentStrategy.description}
+              </p>
+            )}
+          </div>
+
+          {/* Dynamic Strategy Parameters */}
+          <div className="grid grid-cols-2 gap-3">
+            {Object.entries(params).map(([key, val]) => (
+              <div key={key} className="space-y-1">
+                <label className="block text-xs text-slate-400">
+                  {key.replaceAll("_", " ")}
+                </label>
+                <input
+                  type="number"
+                  step={key.includes("pct") ? "0.05" : "1"}
+                  value={val}
+                  onChange={(e) =>
+                    setParams((prev) => ({ ...prev, [key]: Number(e.target.value) }))
+                  }
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-sm text-white outline-none focus:border-emerald-500"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Date Range & Capital */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="block text-xs text-slate-400">Start Date</label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-white outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs text-slate-400">End Date</label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-white outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="block text-xs text-slate-400">Initial Capital ($)</label>
+              <input
+                type="number"
+                step="5000"
+                value={initialCapital}
+                onChange={(e) => setInitialCapital(Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-sm text-white outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs text-slate-400">Market Data</label>
+              <select
+                value={dataSource}
+                onChange={(e) => setDataSource(e.target.value as "yahoo" | "synthetic")}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-white outline-none focus:border-emerald-500"
+              >
+                <option value="yahoo">Yahoo Finance (Live)</option>
+                <option value="synthetic">Synthetic (Offline Demo)</option>
+              </select>
+            </div>
+          </div>
+
+          {error && (
+            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleRunBacktest}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Play className="h-4 w-4 fill-current" />
+            {loading ? "Running NautilusTrader Engine..." : "Run Backtest"}
+          </button>
+        </section>
+
+        {/* Right Analytics Dashboard */}
+        <section className="space-y-6 lg:col-span-8">
+          {!result ? (
+            <div className="flex min-h-[460px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#111827]/40 p-10 text-center">
+              <Activity className="mb-4 h-10 w-10 text-emerald-400/70" />
+              <h3 className="text-base font-semibold text-slate-200">
+                Ready for Event-Driven Backtesting
+              </h3>
+              <p className="mt-2 max-w-md text-sm text-slate-400">
+                Select a US stock or ETF ticker, tune strategy parameters on the left, and click{" "}
+                <span className="font-semibold text-emerald-400">Run Backtest</span> to execute on
+                the Rust-native NautilusTrader engine.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* KPI Grid */}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <KpiCard
+                  label="Final Equity"
+                  value={fmtCurrency(result.metrics.final_equity)}
+                  sub={`Init ${fmtCurrency(result.metrics.initial_capital)}`}
+                  positive={result.metrics.total_return_pct >= 0}
+                />
+                <KpiCard
+                  label="Total Return"
+                  value={`${result.metrics.total_return_pct >= 0 ? "+" : ""}${result.metrics.total_return_pct}%`}
+                  sub={`Buy & Hold: ${result.metrics.benchmark_return_pct}%`}
+                  positive={result.metrics.total_return_pct >= 0}
+                />
+                <KpiCard
+                  label="Sharpe Ratio"
+                  value={result.metrics.sharpe_ratio.toFixed(2)}
+                  sub={`CAGR: ${result.metrics.cagr_pct}%`}
+                  positive={result.metrics.sharpe_ratio >= 1}
+                />
+                <KpiCard
+                  label="Max Drawdown"
+                  value={`${result.metrics.max_drawdown_pct}%`}
+                  sub={`${result.bars_processed} daily bars`}
+                  positive={false}
+                />
+                <KpiCard
+                  label="Win Rate"
+                  value={`${result.metrics.win_rate_pct}%`}
+                  sub={`${result.metrics.closed_positions} closed positions`}
+                  positive={result.metrics.win_rate_pct >= 50}
+                />
+                <KpiCard
+                  label="Executed Orders"
+                  value={String(result.metrics.total_orders)}
+                  sub={`${result.symbol} · ${result.venue}`}
+                  positive={true}
+                />
+              </div>
+
+              {/* Equity Curve */}
+              <div className="rounded-xl border border-slate-800 bg-[#111827]/80 p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">
+                      Equity Curve vs. Buy &amp; Hold ({result.symbol})
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      {result.start_date} to {result.end_date} · Powered by {result.engine}
+                    </p>
+                  </div>
+                </div>
+                <div className="h-72 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={result.equity_curve}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                      <XAxis dataKey="date" tick={{ fill: "#94a3b8", fontSize: 11 }} minTickGap={40} />
+                      <YAxis
+                        tick={{ fill: "#94a3b8", fontSize: 11 }}
+                        domain={["auto", "auto"]}
+                        tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#0f172a",
+                          borderColor: "#334155",
+                          borderRadius: "8px",
+                          fontSize: "12px",
+                        }}
+                      />
+                      <Legend />
+                      <Line
+                        type="monotone"
+                        dataKey="equity"
+                        name="Strategy Equity ($)"
+                        stroke="#10b981"
+                        strokeWidth={2}
+                        dot={false}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="benchmark"
+                        name="Buy & Hold ($)"
+                        stroke="#64748b"
+                        strokeWidth={1.5}
+                        strokeDasharray="4 4"
+                        dot={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Drawdown Chart */}
+              <div className="rounded-xl border border-slate-800 bg-[#111827]/80 p-5">
+                <h3 className="mb-3 text-sm font-semibold text-white">Underwater Drawdown (%)</h3>
+                <div className="h-44 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={result.equity_curve}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                      <XAxis dataKey="date" tick={{ fill: "#94a3b8", fontSize: 11 }} minTickGap={40} />
+                      <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#0f172a",
+                          borderColor: "#334155",
+                          borderRadius: "8px",
+                          fontSize: "12px",
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="drawdown_pct"
+                        name="Drawdown %"
+                        stroke="#f43f5e"
+                        fill="#f43f5e"
+                        fillOpacity={0.18}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Orders Table */}
+              <div className="rounded-xl border border-slate-800 bg-[#111827]/80 p-5">
+                <h3 className="mb-3 text-sm font-semibold text-white">
+                  Order Fills ({result.trades.length})
+                </h3>
+                <div className="max-h-64 overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="sticky top-0 bg-[#111827] text-slate-400">
+                      <tr className="border-b border-slate-800">
+                        <th className="py-2 pr-4">Date</th>
+                        <th className="py-2 pr-4">Side</th>
+                        <th className="py-2 pr-4 text-right">Qty</th>
+                        <th className="py-2 pr-4 text-right">Fill Price</th>
+                        <th className="py-2 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 font-mono">
+                      {result.trades.map((t, idx) => (
+                        <tr key={`${t.date}-${idx}`} className="hover:bg-slate-800/40">
+                          <td className="py-2 pr-4 text-slate-300">{t.date}</td>
+                          <td className="py-2 pr-4">
+                            <span
+                              className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                                t.side.includes("BUY")
+                                  ? "bg-emerald-500/15 text-emerald-400"
+                                  : "bg-rose-500/15 text-rose-400"
+                              }`}
+                            >
+                              {t.side}
+                            </span>
+                          </td>
+                          <td className="py-2 pr-4 text-right text-slate-200">{t.quantity}</td>
+                          <td className="py-2 pr-4 text-right text-slate-200">
+                            ${t.price.toFixed(2)}
+                          </td>
+                          <td className="py-2 text-right text-slate-400">{t.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function KpiCard({
+  label,
+  value,
+  sub,
+  positive,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  positive: boolean;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-800 bg-[#111827]/80 p-4">
+      <div className="flex items-center justify-between text-xs text-slate-400">
+        <span>{label}</span>
+        {positive ? (
+          <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
+        ) : (
+          <TrendingDown className="h-3.5 w-3.5 text-rose-400" />
+        )}
+      </div>
+      <div className="mt-1.5 font-mono text-xl font-semibold text-white">{value}</div>
+      <div className="mt-1 text-xs text-slate-400">{sub}</div>
+    </div>
+  );
+}

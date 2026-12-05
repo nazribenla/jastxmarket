@@ -1,0 +1,23 @@
+"""Application settings for JASTX Market backend."""
+
+from pathlib import Path
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="JASTX_", env_file=".env", extra="ignore")
+
+    app_name: str = "JASTX Market Quant API"
+    app_version: str = "0.1.0"
+    api_prefix: str = "/api/v1"
+    data_cache_dir: Path = Path(__file__).resolve().parents[2] / "data_cache"
+    cors_origins: list[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "https://www.jastxmarket.com",
+        "https://jastxmarket.com",
+    ]
+
+
+settings = Settings()
+settings.data_cache_dir.mkdir(parents=True, exist_ok=True)
