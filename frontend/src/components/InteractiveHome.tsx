@@ -302,7 +302,7 @@ export default function InteractiveHome() {
               {t("home.nav.trade")}
             </Link>
             <a
-              href="https://www.jastxmarket.com/"
+              href="https://mobile.jastockglobal.com/"
               target="_blank"
               rel="noreferrer"
               className="group inline-flex items-center gap-1 text-[#c6a46c] transition-colors hover:text-[#dfbf8a]"
@@ -387,7 +387,7 @@ export default function InteractiveHome() {
                 {t("home.nav.trade")}
               </Link>
               <a
-                href="https://www.jastxmarket.com/"
+                href="https://mobile.jastockglobal.com/"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-between py-2 text-[#c6a46c]"
