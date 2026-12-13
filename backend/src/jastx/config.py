@@ -35,6 +35,7 @@ class Settings(BaseSettings):
         "https://www.jastx.com",
         "https://www.jastxmarket.com",
         "https://jastxmarket.com",
+        "https://nazribenla.github.io",
     ]
 
 

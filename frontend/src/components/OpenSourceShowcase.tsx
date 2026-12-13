@@ -19,6 +19,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 
 const REPO_URL = "https://github.com/nazribenla/jastxmarket";
 const REPO_API = "https://api.github.com/repos/nazribenla/jastxmarket";
+const ASSET_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const CLI_TABS = [
   {
@@ -298,7 +299,7 @@ export default function OpenSourceShowcase() {
                 {t("home.oss.secLabel")}
               </span>
               <a
-                href="/llms.txt"
+                href={`${ASSET_PREFIX}/llms.txt`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-[#8a8f98] transition hover:text-emerald-300"

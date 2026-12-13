@@ -9,6 +9,8 @@ import OpenSourceShowcase from "@/components/OpenSourceShowcase";
 import VaultReservesPanel from "@/components/VaultReservesPanel";
 import { useI18n } from "@/i18n/I18nProvider";
 
+const ASSET_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 const TICKER_ITEMS = [
   "PINE SCRIPT V4/V5/V6 -> RUST COMPILER",
   "NAUTILUSTRADER DETERMINISTIC OMS",
@@ -24,21 +26,21 @@ const HERO_FEEDS = [
     id: "01",
     label: "AI-DESK",
     caption: "4-Agent Adversarial Committee · Live Reasoning",
-    video: "/media/demo.mp4",
+    video: `${ASSET_PREFIX}/media/demo.mp4`,
     latency: "0.038ms",
   },
   {
     id: "02",
     label: "PINE-LAB",
     caption: "Pine Script v5 -> NautilusTrader Rust Transpiler",
-    video: "/media/demo2.mp4",
+    video: `${ASSET_PREFIX}/media/demo2.mp4`,
     latency: "0.042ms",
   },
   {
     id: "03",
     label: "VAULT",
     caption: "Capital Vault · Hard-Coded Circuit Breakers",
-    video: "/media/demo3.mp4",
+    video: `${ASSET_PREFIX}/media/demo3.mp4`,
     latency: "0.019ms",
   },
 ];
@@ -50,7 +52,7 @@ const FRAMEWORK_MODULES = [
     label: "Autonomous Investment Committee",
     title: "Four Specialized Agents. Zero Blind Orders.",
     desc: "Macro VIX Regime Sentinel, Technical RSI-2 Scanner, Chief Risk Officer with deterministic veto power, and AI Strategy Architect operate in a structured adversarial loop—turning natural-language intent into verified Rust backtests.",
-    video: "/media/demo.mp4",
+    video: `${ASSET_PREFIX}/media/demo.mp4`,
   },
   {
     index: "02",
@@ -58,7 +60,7 @@ const FRAMEWORK_MODULES = [
     label: "TradingView Native Transpiler",
     title: "Compile Pine Script Straight to Rust.",
     desc: "Paste any TradingView Pine Script v4/v5/v6 strategy to transpile directly into NautilusTrader Python and Rust modules. Run multi-year, zero-look-ahead backtests locally with zero chart paywalls.",
-    video: "/media/demo2.mp4",
+    video: `${ASSET_PREFIX}/media/demo2.mp4`,
   },
   {
     index: "03",
@@ -66,7 +68,7 @@ const FRAMEWORK_MODULES = [
     label: "Defense-in-Depth Custody Gate",
     title: "Hard-Coded Risk Above Every Model.",
     desc: "Every order routed to Interactive Brokers passes an isolated firewall enforcing 1D VaR (95%), CVaR tail bounds, Half-Kelly sizing, single-order notional caps, and VIX-indexed cash floors (10%–50%).",
-    video: "/media/demo3.mp4",
+    video: `${ASSET_PREFIX}/media/demo3.mp4`,
   },
 ];
 
@@ -274,7 +276,7 @@ export default function InteractiveHome() {
         <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between px-4 sm:h-16 sm:px-6 lg:px-10">
           <Link href="/" className="group flex items-center gap-3">
             <img
-              src="/logo.png"
+              src={`${ASSET_PREFIX}/logo.png`}
               alt="JASTX Market"
               className="h-8 w-8 object-contain transition-transform duration-300 group-hover:scale-105"
             />
@@ -993,7 +995,7 @@ export default function InteractiveHome() {
       <footer className="bg-[#060608] py-14">
         <div className="mx-auto flex max-w-[1380px] flex-col justify-between gap-8 px-6 md:flex-row md:items-center lg:px-10">
           <div className="flex items-center gap-3.5">
-            <img src="/logo.png" alt="JASTX" className="h-8 w-8 object-contain" />
+            <img src={`${ASSET_PREFIX}/logo.png`} alt="JASTX" className="h-8 w-8 object-contain" />
             <div>
               <div className="font-mono text-xs font-semibold tracking-[0.18em] text-white">
                 JASTX MARKET · JASTX.COM
@@ -1030,7 +1032,7 @@ export default function InteractiveHome() {
             >
               GitHub
             </a>
-            <a href="/llms.txt" target="_blank" rel="noreferrer" className="text-emerald-400/90 hover:text-emerald-300">
+            <a href={`${ASSET_PREFIX}/llms.txt`} target="_blank" rel="noreferrer" className="text-emerald-400/90 hover:text-emerald-300">
               llms.txt
             </a>
           </div>
