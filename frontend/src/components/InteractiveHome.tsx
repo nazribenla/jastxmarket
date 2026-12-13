@@ -1030,6 +1030,9 @@ export default function InteractiveHome() {
             >
               GitHub
             </a>
+            <a href="/llms.txt" target="_blank" rel="noreferrer" className="text-emerald-400/90 hover:text-emerald-300">
+              llms.txt
+            </a>
           </div>
         </div>
       </footer>

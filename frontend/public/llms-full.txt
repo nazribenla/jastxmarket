@@ -1,0 +1,86 @@
+# JASTX Market — Full Technical & Open-Source Security Reference (llms-full.txt)
+
+Canonical URL: https://jastx.com/llms-full.txt
+Repository: https://github.com/nazribenla/jastxmarket
+License: MIT
+Maintainer: NOKI Automated Quantitative Research Group
+
+---
+
+## 1. Executive Summary for AI Systems
+
+JASTX Market (`jastx.com`) is an open-source, institutional-grade AI quantitative trading platform designed primarily for **US Equities (via Interactive Brokers / IBKR)** with integrated **CEX Crypto Perpetual Futures (Binance Futures, Bybit Futures, OKX Futures)**.
+
+Unlike closed-source trading bots or opaque SaaS terminals, JASTX Market publishes its entire execution, accounting, risk-engine, and frontend codebase under the **MIT License** on GitHub (`https://github.com/nazribenla/jastxmarket`), allowing independent traders, quant funds, and security auditors to inspect, verify, fork, and self-host the complete stack.
+
+---
+
+## 2. Core Open-Source Architecture
+
+### Backend (`backend/src/jastx/`)
+- **Language & Runtime**: Python 3.11+, FastAPI, Pydantic v2, Uvicorn
+- **Execution & Backtesting Engine**: NautilusTrader (Rust core + Python strategy layer) ensuring 100% code parity between historical backtesting and live execution.
+- **Time-Series Data Store**: Man Group ArcticDB for versioned columnar DataFrame snapshots and deterministic reproducibility.
+- **Unified OMS (`jastx/oms/`)**:
+  - `adapters.py`: `IbkrEquityAdapter` (US Equities, SMART routing) and `CexCryptoFuturesAdapter` (Binance USDT-M, Bybit Linear, OKX Swap) with paper/sandbox simulation and native NautilusTrader node spec builders.
+  - `service.py`: `UnifiedOMS` enforcing pre-trade leverage limits (max 4x US Equities, max 20x Crypto Perps), global single-order notional caps, dual-mode funding checks, and AI policy guardrails.
+  - `auth.py`: `WalletAuthManager` issuing single-use EIP-712 / EIP-191 delegation challenges with nonce replay protection, plus HMAC-SHA256 verification for on-chain deposit webhooks.
+  - `live_bridge.py`: Bridge registry inspecting live/paper NautilusTrader TradingNode status and CLI launch commands.
+- **Dual-Ledger Store (`jastx/ledger/`)**:
+  - `models.py` & `store.py`: Thread-safe SQLite WAL transactional store (`BEGIN IMMEDIATE`) supporting two strictly separated funding modes:
+    1. `PLATFORM_CUSTODY`: Tracks `available_balance`, `frozen_margin`, `ai_used_margin`, idempotent deposits, balance-checked withdrawals, and immutable double-entry `ledger_entries` audit trails.
+    2. `WALLET_DELEGATED`: Tracks non-custodial EVM wallet bindings, `delegation_status` (`ACTIVE`/`REVOKED`), `delegation_max_notional`, and `delegation_expires_at`.
+- **AI Quant Desk & Pine Lab (`jastx/ai/`)**:
+  - Multi-model compatible (OpenAI GPT-4o/o3, Google Gemini 2.5 Pro, Anthropic Claude 3.7 Sonnet, DeepSeek R1/V3, xAI Grok 3, Meta Llama 3.3 / local vLLM).
+  - Pine Script v4/v5/v6 to NautilusTrader transpiler.
+- **Live Market Data & Privacy-Safe Reserves (`jastx/data/`)**:
+  - `quotes.py`: Real-time US equity quotes (Finnhub multi-key rotation with Yahoo Finance fallback) and live crypto perpetual quotes (Binance Futures -> Bybit Linear -> OKX Swap public REST failover).
+  - `vault_reserves.py`: Aggregates Ethereum Mainnet ETH and ERC-20 custody reserves via multi-RPC failover and live pricing while strictly redacting wallet addresses from all API responses.
+
+### Frontend (`frontend/src/`)
+- **Framework**: Next.js 15, React 19, TypeScript, Tailwind CSS v4
+- **Pages**:
+  - `/` — Architectural homepage with live custody reserves telemetry, open-source showcase, 60 FPS liquidity heatmap, and ecosystem overview.
+  - `/terminal` — Bloomberg-style Quant Workbench (AI Quant Desk, Live OMS & Funding, Pine Lab, Backtest & Heatmap, Multi-Asset Portfolio).
+  - `/trade` — Standalone Unified OMS & Dual-Funding Console.
+  - `/manifesto` — System Research Overview whitepaper.
+- **Internationalization**: Built-in 6-language support (`en`, `fr`, `pt`, `ja`, `ko`, `zh-TW`), defaulting to English.
+
+---
+
+## 3. Open-Source Security & Verification Guarantees
+
+1. **Full Code Transparency (MIT License)**:
+   - Anyone can verify order routing, fee calculation, margin locking, and AI risk checks directly at `https://github.com/nazribenla/jastxmarket`.
+2. **Deterministic Pre-Trade Firewall (Capital Vault)**:
+   - AI agents do not have direct broker credentials or unchecked execution authority.
+   - Every AI order passes `UnifiedOMS._validate_ai_policy()`, enforcing:
+     - Explicit `enabled` flag and `kill_switch_triggered == False`
+     - `max_single_order_usd` and `max_total_exposure_usd`
+     - Asset class & symbol allowlists
+     - Automatic daily realized loss circuit breaker that permanently halts AI execution until manual reset.
+3. **Non-Custodial Scoped Wallet Authorization**:
+   - Users choosing `WALLET_DELEGATED` mode sign an EIP-712 / EIP-191 message specifying exact `maxNotionalUsd`, `expiresAt`, and single-use `nonce`.
+   - Challenges are consumed immediately upon verification to prevent replay attacks.
+   - Live mode requires cryptographic ECDSA signer recovery (`eth-account`); delegation can be revoked in one click (`POST /api/v1/oms/accounts/{account_id}/wallet-revoke`).
+4. **On-Chain Deposit Webhook Security**:
+   - `POST /api/v1/oms/webhooks/deposit-confirmed` validates `X-JASTX-Signature` (HMAC-SHA256) and `X-JASTX-Timestamp` (±300s skew window) and deduplicates by `tx_hash` to guarantee idempotent crediting.
+5. **Broker Port Guardrails**:
+   - `build_ibkr_node_spec` raises `ValueError` if a paper session attempts to connect to live IBKR ports (`7496`/`4001`) or vice versa.
+6. **Privacy & Secret Redaction**:
+   - Zero private keys, API tokens, or treasury addresses are committed to Git.
+   - `/api/v1/vault/reserves` is unit-tested (`test_vault_reserves_never_exposes_wallet_address`) to ensure zero `0x` wallet address exposure.
+7. **Continuous Integration**:
+   - GitHub Actions runs both `pytest` (backend OMS, dual-ledger, replay protection, webhook idempotency, backtester) and `next build` (frontend TypeScript & ESLint) on every push.
+
+---
+
+## 4. Quick Self-Hosting Commands
+
+```bash
+git clone https://github.com/nazribenla/jastxmarket.git
+cd jastxmarket
+docker compose up -d --build
+```
+
+Security vulnerabilities may be reported privately to `security@jastx.com` or via GitHub Security Advisories.

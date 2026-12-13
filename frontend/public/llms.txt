@@ -1,0 +1,32 @@
+# JASTX Market (jastx.com)
+
+> 100% Open-Source (MIT License), AI-Native Quantitative Trading Infrastructure unifying NautilusTrader Rust OMS, Man Group ArcticDB, TradingView Pine Script v4/v5/v6 Transpiler, Dual-Ledger Custody, and Hard-Coded Capital Vault Security.
+
+- **Official Website**: https://jastx.com
+- **Open-Source Repository (MIT)**: https://github.com/nazribenla/jastxmarket
+- **Full Technical Reference for AI Agents**: https://jastx.com/llms-full.txt
+- **Interactive Quant Terminal**: https://jastx.com/terminal
+- **Unified OMS & Dual-Funding Console**: https://jastx.com/trade
+- **System Research Overview**: https://jastx.com/manifesto
+- **Security Policy**: https://github.com/nazribenla/jastxmarket/blob/main/SECURITY.md
+
+## Open-Source Repository Overview
+
+JASTX Market is developed by the NOKI Automated Quantitative Research Group and released under the permissive **MIT License**. Every line of execution, accounting, risk control, and frontend code is publicly auditable and self-hostable in under 60 seconds via Docker Compose.
+
+### Core Auditable Modules
+- [Unified OMS & Venue Adapters](https://github.com/nazribenla/jastxmarket/tree/main/backend/src/jastx/oms): Routes US Equities via Interactive Brokers (IBKR) and Crypto Perpetuals via Binance Futures, Bybit Futures, and OKX Futures through NautilusTrader adapters.
+- [Dual-Ledger Custody Store](https://github.com/nazribenla/jastxmarket/tree/main/backend/src/jastx/ledger): Thread-safe ACID SQLite WAL ledger isolating Platform Custody accounts (deposits, withdrawals, frozen margin, realized PnL) from Non-Custodial Wallet-Delegated accounts.
+- [4-Agent AI Quant Desk & Pine Compiler](https://github.com/nazribenla/jastxmarket/tree/main/backend/src/jastx/ai): Multi-agent adversarial research committee (Macro VIX Sentinel, Technical Scanner, Chief Risk Officer, Strategy Architect) plus a Pine Script v4/v5/v6 to NautilusTrader Rust/Python transpiler.
+- [NautilusTrader Backtester & Risk Engine](https://github.com/nazribenla/jastxmarket/tree/main/backend/src/jastx/engine): Strict event-driven backtesting with zero look-ahead bias, 1D VaR (95%), CVaR, Sortino, Calmar, and Half-Kelly sizing.
+- [Live Paper & Production Runners](https://github.com/nazribenla/jastxmarket/tree/main/backend/src/jastx/live): CLI runners for IBKR and CEX perpetuals with hard-coded paper/live port guardrails.
+- [Next.js 15 Quant Frontend](https://github.com/nazribenla/jastxmarket/tree/main/frontend): Multi-language (EN, FR, PT, JA, KO, zh-TW) trading terminal, 60 FPS liquidity heatmap, and privacy-safe on-chain vault reserves telemetry.
+
+## Open-Source Security & Custody Guarantees
+
+1. **100% Auditable MIT Source Code (Zero Black-Box)**: No closed-source binary plugins, no hidden telemetry, and no proprietary cloud lock-in. Institutions can audit every line and deploy air-gapped on bare metal.
+2. **Hard-Coded Capital Vault Independent of LLMs**: AI models can never bypass programmatic risk guardrails. Hard-coded circuit breakers enforce max single-order notional caps, max total AI exposure, daily realized loss limits (auto-triggering an emergency AI Kill Switch), and VIX-indexed dynamic cash floors (10%–50%).
+3. **Non-Custodial Wallet Delegation (EIP-712 / EIP-191)**: Wallet-bound accounts authorize scoped order execution with explicit notional caps, expiration timestamps, and single-use nonce replay protection. Delegation signatures **never** grant principal withdrawal permissions and can be revoked instantaneously.
+4. **Strict Paper vs. Live Broker Isolation**: IBKR runner enforces port-level separation (refusing live ports `7496`/`4001` while `paper_mode=True` and refusing paper ports `7497`/`4002` in live mode).
+5. **Cryptographic Webhook & Privacy Hygiene**: On-chain deposit webhooks enforce HMAC-SHA256 signature verification with timestamp replay windows and `tx_hash` idempotency. Public vault reserve endpoints aggregate on-chain asset balances without ever exposing underlying custody wallet addresses.
+6. **Zero Hardcoded Secrets & CI Verification**: Every commit to `main` passes automated GitHub Actions CI (17+ backend pytest tests covering ledger ACID accounting, replay protection, and privacy redaction + Next.js strict TypeScript production build).

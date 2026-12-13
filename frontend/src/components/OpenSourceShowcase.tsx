@@ -9,7 +9,9 @@ import {
   FolderGit2,
   GitFork,
   Github,
+  Lock,
   Scale,
+  ShieldCheck,
   Star,
   Terminal,
 } from "lucide-react";
@@ -285,6 +287,48 @@ export default function OpenSourceShowcase() {
                 <span>PYTHON 3.11+ · RUST NAUTILUSTRADER · NEXT.JS 15</span>
                 <span className="text-emerald-400">CI VERIFIED · 17/17 TESTS PASSING</span>
               </div>
+            </div>
+          </div>
+
+          {/* Open-Source Security & Audit Guarantees Bar (Human + AI Crawler Indexed) */}
+          <div className="border-t border-white/[0.08] bg-[#06070b] p-5 sm:p-8 lg:px-10">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em]">
+              <span className="flex items-center gap-2 text-[#c6a46c]">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                {t("home.oss.secLabel")}
+              </span>
+              <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-[#8a8f98] transition hover:text-emerald-300"
+              >
+                <Lock className="h-3 w-3" />
+                <span>llms.txt · AI-Auditable Spec</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { title: t("home.oss.sec1Title"), desc: t("home.oss.sec1Desc"), idx: "SEC-01" },
+                { title: t("home.oss.sec2Title"), desc: t("home.oss.sec2Desc"), idx: "SEC-02" },
+                { title: t("home.oss.sec3Title"), desc: t("home.oss.sec3Desc"), idx: "SEC-03" },
+                { title: t("home.oss.sec4Title"), desc: t("home.oss.sec4Desc"), idx: "SEC-04" },
+              ].map((item) => (
+                <div
+                  key={item.idx}
+                  className="border border-white/[0.07] bg-[#0a0b10] p-4 transition-colors hover:border-emerald-500/35"
+                >
+                  <div className="font-mono text-[10px] font-semibold tracking-[0.16em] text-emerald-400">
+                    {item.idx}
+                  </div>
+                  <h3 className="mt-1.5 font-display text-sm font-semibold text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-[#8a8f98]">{item.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
