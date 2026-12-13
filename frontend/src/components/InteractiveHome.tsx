@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Github, Menu, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import LiquidityHeatmapCanvas from "@/components/LiquidityHeatmapCanvas";
+import OpenSourceShowcase from "@/components/OpenSourceShowcase";
 import VaultReservesPanel from "@/components/VaultReservesPanel";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -283,6 +284,9 @@ export default function InteractiveHome() {
           </Link>
 
           <nav className="hidden items-center gap-7 text-[13px] text-[#8a8f98] md:flex">
+            <a href="#open-source" className="font-medium text-emerald-400 transition-colors hover:text-emerald-300">
+              {t("home.oss.navBadge")}
+            </a>
             <a href="#architecture" className="transition-colors hover:text-white">
               {t("home.nav.architecture")}
             </a>
@@ -318,8 +322,9 @@ export default function InteractiveHome() {
               href="https://github.com/nazribenla/jastxmarket"
               target="_blank"
               rel="noreferrer"
-              className="hidden px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8a8f98] transition-colors hover:text-white sm:inline-block"
+              className="hidden items-center gap-1.5 border border-emerald-500/35 bg-emerald-500/[0.08] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300 transition-all hover:border-emerald-400 hover:bg-emerald-500/15 sm:inline-flex"
             >
+              <Github className="h-3.5 w-3.5" />
               GitHub
             </a>
             <Link
@@ -344,6 +349,17 @@ export default function InteractiveHome() {
         {mobileMenuOpen && (
           <div className="border-t border-white/[0.08] bg-[#08090d]/95 px-4 py-4 backdrop-blur-xl md:hidden">
             <div className="flex flex-col space-y-2.5 text-sm">
+              <a
+                href="#open-source"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between border-b border-white/[0.06] py-2 font-semibold text-emerald-400"
+              >
+                <span className="flex items-center gap-2">
+                  <Github className="h-4 w-4" />
+                  {t("home.oss.navBadge")} (GitHub)
+                </span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
               <a
                 href="#architecture"
                 onClick={() => setMobileMenuOpen(false)}
@@ -444,9 +460,11 @@ export default function InteractiveHome() {
                   href="https://github.com/nazribenla/jastxmarket"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 border border-white/[0.12] px-5 py-3.5 font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-[#a1a1aa] transition-all duration-200 hover:border-white/30 hover:text-white sm:w-auto"
+                  className="group inline-flex w-full items-center justify-center gap-2 border border-emerald-500/40 bg-emerald-500/[0.08] px-5 py-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-emerald-300 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-500/15 sm:w-auto"
                 >
+                  <Github className="h-4 w-4" />
                   {t("home.hero.ctaSource")}
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </div>
             </div>
@@ -548,6 +566,9 @@ export default function InteractiveHome() {
 
       {/* LIVE ON-CHAIN CUSTODY ASSET RESERVES (ADDRESS REDACTED) */}
       <VaultReservesPanel />
+
+      {/* OPEN-SOURCE REPOSITORY SHOWCASE (100% MIT AUDITED CODEBASE) */}
+      <OpenSourceShowcase />
 
       {/* SECTION 01: THREE-PILLAR ARCHITECTURAL SHOWCASE */}
       <section id="architecture" className="border-b border-white/[0.08]">
