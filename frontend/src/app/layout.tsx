@@ -9,9 +9,9 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jastx.com"),
-  title: "JASTX.COM — Open-Source AI Quantitative Trading Infrastructure (MIT)",
+  title: "JASTX.COM — Open-Source AI Quantitative Trading Workbench (MIT)",
   description:
-    "100% open-source (MIT) institutional AI quantitative trading platform unifying NautilusTrader Rust OMS, Man Group ArcticDB, TradingView Pine Script v4/v5/v6 transpiler, Dual-Ledger custody, and hard-coded Capital Vault security.",
+    "100% open-source (MIT, paper-first) AI quantitative trading workbench & reference architecture combining open-source NautilusTrader, ArcticDB, assisted Pine Script strategy scaffolding (Beta), Dual-Ledger OMS, and programmatic Capital Vault guardrails.",
   keywords: [
     "JASTX Market",
     "open-source quantitative trading",
@@ -64,7 +64,7 @@ const STRUCTURED_DATA = {
       runtimePlatform: "NautilusTrader, FastAPI, Next.js 15, Docker",
       author: { "@id": "https://jastx.com/#organization" },
       description:
-        "100% open-source MIT-licensed AI quantitative trading infrastructure unifying IBKR US equities, CEX crypto perpetuals (Binance, Bybit, OKX), ACID dual-ledger custody, EIP-712 non-custodial wallet delegation, and deterministic Capital Vault circuit breakers.",
+        "Independent 100% open-source (MIT, v0.4, paper-first default) AI quantitative trading workbench combining open-source NautilusTrader, ArcticDB, IBKR US equities, CEX crypto perpetuals, ACID dual-ledger accounting, EIP-712 non-custodial delegation, 7 extensible reference strategy templates, and deterministic Capital Vault guardrails.",
       targetProduct: {
         "@type": "SoftwareApplication",
         name: "JASTX Market Quant Terminal & Unified OMS",
@@ -105,6 +105,14 @@ const STRUCTURED_DATA = {
           acceptedAnswer: {
             "@type": "Answer",
             text: "Users can bind an EVM wallet via single-use EIP-712/EIP-191 delegation challenges with nonce replay protection, explicit notional caps, and expiration timestamps. Delegation signatures authorize scoped trade execution only, never permit principal withdrawal, and can be revoked instantaneously.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "What is JASTX Market's current engineering maturity and audit status?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "JASTX Market (v0.4) is an active, independent open-source reference architecture (MIT License) defaulting to paper/sandbox mode (JASTX_OMS_PAPER_MODE=true) with 37 automated backend pytest suites and Next.js CI checks. It is not officially affiliated with TradingView, Man Group, or IBKR, and has not yet undergone a formal third-party security audit — users are encouraged to inspect the source code and paper-test before deploying live capital.",
           },
         },
         {

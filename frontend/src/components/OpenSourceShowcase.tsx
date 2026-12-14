@@ -61,8 +61,8 @@ const REPO_MODULES = [
   },
   {
     path: "backend/src/jastx/ai",
-    title: "4-Agent AI Desk & Pine Compiler",
-    desc: "Adversarial quant committee, VIX regime sentinel, and Pine Script v4/v5/v6 → Rust transpiler.",
+    title: "4-Agent AI Desk & Pine Scaffolding",
+    desc: "Multi-agent quant committee, VIX regime sentinel, and assisted Pine Script → NautilusTrader scaffolding (Beta).",
     lang: "Python · Multi-LLM",
   },
   {
@@ -73,8 +73,8 @@ const REPO_MODULES = [
   },
   {
     path: "backend/src/jastx/strategies",
-    title: "7 Institutional Strategies",
-    desc: "ATR SuperTrend, Connors RSI-2, Donchian Turtle, Bollinger Breakout, MACD, EMA Cross.",
+    title: "7 Reference Strategy Templates",
+    desc: "Auditable NautilusTrader baselines (SuperTrend, RSI-2, Donchian, Bollinger, MACD, EMA Cross) for custom alpha.",
     lang: "Python · Nautilus",
   },
   {
@@ -286,7 +286,7 @@ export default function OpenSourceShowcase() {
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-4 font-mono text-[10.5px] text-[#6b7280]">
                 <span>PYTHON 3.11+ · RUST NAUTILUSTRADER · NEXT.JS 15</span>
-                <span className="text-emerald-400">CI VERIFIED · 17/17 TESTS PASSING</span>
+                <span className="text-emerald-400">CI VERIFIED · 37 PYTEST SUITES PASSING · PAPER-FIRST</span>
               </div>
             </div>
           </div>

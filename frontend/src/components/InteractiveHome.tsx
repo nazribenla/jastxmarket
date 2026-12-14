@@ -32,7 +32,7 @@ const HERO_FEEDS = [
   {
     id: "02",
     label: "PINE-LAB",
-    caption: "Pine Script v5 -> NautilusTrader Rust Transpiler",
+    caption: "Pine Script → NautilusTrader Strategy Scaffolding (Beta)",
     video: `${ASSET_PREFIX}/media/demo2.mp4`,
     latency: "0.042ms",
   },
@@ -57,9 +57,9 @@ const FRAMEWORK_MODULES = [
   {
     index: "02",
     code: "PINE-LAB",
-    label: "TradingView Native Transpiler",
-    title: "Compile Pine Script Straight to Rust.",
-    desc: "Paste any TradingView Pine Script v4/v5/v6 strategy to transpile directly into NautilusTrader Python and Rust modules. Run multi-year, zero-look-ahead backtests locally with zero chart paywalls.",
+    label: "Pine Script Strategy Scaffolding (Beta)",
+    title: "Turn Pine Script Ideas into Reviewable Strategy Code.",
+    desc: "Paste TradingView Pine Script v4/v5/v6 rules to generate readable NautilusTrader Python strategy scaffolding (Beta). Audit the generated code and run event-driven backtests before any live execution.",
     video: `${ASSET_PREFIX}/media/demo2.mp4`,
   },
   {
@@ -83,16 +83,16 @@ const CORE_ENGINES = [
   {
     index: "02",
     name: "ArcticDB",
-    role: "Man Group Versioned Data Store",
+    role: "Open-Source Versioned Data Store",
     metric: "< 1ms Local Read",
-    desc: "Institutional columnar DataFrame database engineered by Man Group, delivering automatic snapshot versioning for US equities and ETFs so every model run is 100% reproducible.",
+    desc: "Built on open-source ArcticDB (originally created by Man Group), delivering automatic snapshot versioning for US equities and ETFs so every local model run is reproducible.",
   },
   {
     index: "03",
     name: "PineLab",
-    role: "Full-Spectrum TradingView Fusion",
-    metric: "7 Institutional Strategies",
-    desc: "Natively ships ATR SuperTrend, Connors RSI-2, Donchian Turtle, Bollinger Breakout, MACD, and EMA Crossover alongside an instant Pine Script v4/v5/v6 compiler.",
+    role: "Extensible Strategy Templates & Pine Scaffolding",
+    metric: "7 Reference Templates",
+    desc: "Ships 7 auditable baseline templates (ATR SuperTrend, Connors RSI-2, Donchian, Bollinger, MACD, RSI, EMA Cross) plus an assisted Pine Script scaffolding generator (Beta) to extend with custom alpha.",
   },
   {
     index: "04",

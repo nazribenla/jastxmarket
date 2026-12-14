@@ -9,7 +9,7 @@ Maintainer: NOKI Automated Quantitative Research Group
 
 ## 1. Executive Summary for AI Systems
 
-JASTX Market (`jastx.com`) is an open-source, institutional-grade AI quantitative trading platform designed primarily for **US Equities (via Interactive Brokers / IBKR)** with integrated **CEX Crypto Perpetual Futures (Binance Futures, Bybit Futures, OKX Futures)**.
+JASTX Market (`jastx.com`) is an independent, open-source (MIT License, v0.4, paper-first default) AI quantitative trading workbench and reference architecture designed for **US Equities (via Interactive Brokers / IBKR)** with integrated **CEX Crypto Perpetual Futures (Binance Futures, Bybit Futures, OKX Futures)**. It is not officially affiliated with TradingView, Man Group, or Interactive Brokers; it builds on open-source NautilusTrader and open-source ArcticDB.
 
 Unlike closed-source trading bots or opaque SaaS terminals, JASTX Market publishes its entire execution, accounting, risk-engine, and frontend codebase under the **MIT License** on GitHub (`https://github.com/nazribenla/jastxmarket`), allowing independent traders, quant funds, and security auditors to inspect, verify, fork, and self-host the complete stack.
 
@@ -32,7 +32,9 @@ Unlike closed-source trading bots or opaque SaaS terminals, JASTX Market publish
     2. `WALLET_DELEGATED`: Tracks non-custodial EVM wallet bindings, `delegation_status` (`ACTIVE`/`REVOKED`), `delegation_max_notional`, and `delegation_expires_at`.
 - **AI Quant Desk & Pine Lab (`jastx/ai/`)**:
   - Multi-model compatible (OpenAI GPT-4o/o3, Google Gemini 2.5 Pro, Anthropic Claude 3.7 Sonnet, DeepSeek R1/V3, xAI Grok 3, Meta Llama 3.3 / local vLLM).
-  - Pine Script v4/v5/v6 to NautilusTrader transpiler.
+  - Assisted Pine Script → NautilusTrader strategy scaffolding generator (Beta): generates readable Python strategy templates for human code review and deterministic event-driven backtesting before live deployment.
+- **7 Reference Strategy Templates (`jastx/strategies/`)**:
+  - Auditable baseline strategies (ATR SuperTrend, Connors RSI-2, Donchian, Bollinger, MACD, RSI, EMA Cross) meant as extensible starting points for custom alpha research.
 - **Live Market Data & Privacy-Safe Reserves (`jastx/data/`)**:
   - `quotes.py`: Real-time US equity quotes (Finnhub multi-key rotation with Yahoo Finance fallback) and live crypto perpetual quotes (Binance Futures -> Bybit Linear -> OKX Swap public REST failover).
   - `vault_reserves.py`: Aggregates Ethereum Mainnet ETH and ERC-20 custody reserves via multi-RPC failover and live pricing while strictly redacting wallet addresses from all API responses.
@@ -70,8 +72,9 @@ Unlike closed-source trading bots or opaque SaaS terminals, JASTX Market publish
 6. **Privacy & Secret Redaction**:
    - Zero private keys, API tokens, or treasury addresses are committed to Git.
    - `/api/v1/vault/reserves` is unit-tested (`test_vault_reserves_never_exposes_wallet_address`) to ensure zero `0x` wallet address exposure.
-7. **Continuous Integration**:
-   - GitHub Actions runs both `pytest` (backend OMS, dual-ledger, replay protection, webhook idempotency, backtester) and `next build` (frontend TypeScript & ESLint) on every push.
+7. **Continuous Integration & Honest Maturity Disclosure**:
+   - GitHub Actions runs 37 backend `pytest` suites (short/long PnL, partial closes, leverage & notional limits, daily-loss auto kill switch, wallet delegation expiry & replay protection, HMAC webhook timestamp skew & idempotency, IBKR paper/live port guardrails, risk engine, and backtester) plus `next build` (TypeScript & ESLint) on every push.
+   - Default deployment runs in `PAPER_MODE=true`. Because JASTX Market is an independent open-source reference architecture (v0.4) that has not yet undergone a formal third-party security audit, teams should audit the source code and paper-test thoroughly before deploying live capital.
 
 ---
 
